@@ -154,7 +154,7 @@ function cambiarFiltro() {
 function pasarPagina(direccion) {
     filtro.pagina += direccion;
     dibujar();
-    window.scrollTo(0, 0);
+    irArriba();
     return false;
 }
 

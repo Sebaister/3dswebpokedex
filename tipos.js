@@ -145,3 +145,14 @@ function mapaDeRegion(region, conNombres) {
     }
     return html + "</div>";
 }
+
+// ---------- Posición de la página ----------
+// En la 3DS pageYOffset marca el inicio de la pantalla INFERIOR: para ver el
+// principio de la página en la superior hay que desplazarse 220px.
+var PANTALLA_SUPERIOR = /Nintendo 3DS/.test(navigator.userAgent) ? 220 : 0;
+
+function irArriba() {
+    // Con contenido corto la página también debe poder llegar a esa posición
+    if (PANTALLA_SUPERIOR) document.body.style.minHeight = (PANTALLA_SUPERIOR + window.innerHeight) + "px";
+    window.scrollTo(0, PANTALLA_SUPERIOR);
+}

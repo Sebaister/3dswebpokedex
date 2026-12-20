@@ -179,7 +179,7 @@ function verPokemon(id) {
     if (pokemon) {
         document.getElementById("pokeInput").value = pokemon.id;
         mostrarResultado(pokemon);
-        window.scrollTo(0, 0);
+        irArriba();
     }
     return false;
 }
@@ -222,7 +222,7 @@ function mostrarMissingno(texto) {
     document.getElementById("pokeData").innerHTML = "\"" + seguro + "\"";
     document.getElementById("resumen").innerHTML = getText("enter_name_number");
     actualizarBotones();
-    window.scrollTo(0, 0);
+    irArriba();
 }
 
 var verShiny = false;   // se mantiene al pasar de un Pokémon a otro
@@ -496,7 +496,6 @@ function cambiarPestana(nombre) {
     pestanaActual = nombre;
     guardarLista("pokeTab", [nombre]);
     actualizarPanel();
-    window.scrollTo(0, 0);
 }
 
 // Pantalla inferior
@@ -833,7 +832,8 @@ function senalar(id) {
     var y = 0;
     for (var e = marca.parentNode; e; e = e.offsetParent) y += e.offsetTop;
     var tapa = document.getElementById("arriba").offsetHeight + 8;
-    window.scrollTo(0, y > tapa ? y - tapa : 0);   // justo bajo la ficha fija
+    if (PANTALLA_SUPERIOR) tapa = 8;   // en 3DS la ficha queda en la otra pantalla
+    window.scrollTo(0, y > tapa + PANTALLA_SUPERIOR ? y - tapa : PANTALLA_SUPERIOR);
     return false;
 }
 
