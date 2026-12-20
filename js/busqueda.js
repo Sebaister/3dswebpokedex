@@ -865,7 +865,7 @@ function cargarZonas(pokemon) {
         });
     }
     if (!zonasCache[n]) {
-        pedirJSON("datos/zonas/p" + n + ".json?v=4", function(datos) {
+        pedirJSON("datos/zonas/p" + n + ".json?v=5", function(datos) {
             if (!datos) return fallo();
             zonasCache[n] = datos;
             refrescar();
