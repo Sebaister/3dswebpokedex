@@ -1,13 +1,16 @@
-/* Optimización de selectores */
+/* Optimización de selectores para 3DS */
 body {
-    font-family: Arial, sans-serif;
+    font-family: sans-serif; /* Reducido a una sola fuente */
     background-color: #000;
     color: #FFF;
-    margin: 0;
+    margin: 0 auto; /* Centrar contenido */
     padding: 2px;
     font-size: 12px;
     -webkit-text-size-adjust: none;
     text-size-adjust: none;
+    max-width: 320px; /* Limitar ancho para 3DS */
+    image-rendering: -webkit-optimize-contrast; /* Mejorar renderizado de imágenes */
+    text-rendering: optimizeSpeed; /* Optimizar velocidad de renderizado de texto */
 }
 
 h1, h2 {
@@ -59,6 +62,18 @@ h2 {
     border-radius: 5px;
 }
 
+/* Selector de idioma */
+.lang-switch {
+    text-align: center;
+    margin: 5px 0;
+}
+
+.lang-switch .button-small {
+    background-color: #3366cc;
+    padding: 4px 8px;
+    font-size: 11px;
+}
+
 .table-button {
     background-color: #f0f0f0;
     padding: 3px 6px;
@@ -79,6 +94,7 @@ h2 {
     font-weight: bold;
     min-width: 80px;
     text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+    -webkit-box-sizing: border-box;
     box-sizing: border-box;
     height: auto;
     line-height: 1.2;
@@ -218,7 +234,7 @@ h2 {
 
 #resultado {
     padding: 6px;
-    margin-bottom: 45px;
+    margin-bottom: 65px;
     text-align: center;
 }
 
@@ -265,6 +281,7 @@ h2 {
 }
 
 .nav-button:active {
+    -webkit-transform: scale(0.95);
     transform: scale(0.95);
 }
 
@@ -272,6 +289,7 @@ h2 {
     display: inline-block;
     margin: 0;
     vertical-align: middle;
+    position: relative; /* ancla las sugerencias al formulario */
 }
 
 #pokeImg {
@@ -294,7 +312,6 @@ h2 {
     color: white;
     border: 1px solid #444;
     text-align: left;
-    width: 300px;
     margin: 10px auto;
 }
 
@@ -357,6 +374,7 @@ button {
     display: none;
     bottom: 100%;
     left: 50%;
+    -webkit-transform: translateX(-50%);
     transform: translateX(-50%);
     margin-bottom: 5px;
     color: #000;
@@ -373,4 +391,44 @@ button {
 
 .sugerencia-item.selected {
     background-color: #e0e0e0;
+}
+
+/* Estadísticas con barras (tabla: funciona en cualquier 3DS) */
+.stats {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.stats td {
+    padding: 1px 2px;
+    white-space: nowrap;
+}
+
+.stats .valor {
+    width: 26px;
+    text-align: right;
+}
+
+.stats .celda-barra {
+    width: 100%;
+}
+
+.barra {
+    height: 8px;
+    border-radius: 2px;
+}
+
+.evo {
+    margin: 4px 0;
+}
+
+.evo-link {
+    display: inline-block;
+    padding: 4px 8px;
+    margin: 2px 0;
+    background-color: #3366cc;
+    color: #FFF;
+    border-radius: 4px;
+    text-decoration: none;
+    font-weight: bold;
 }

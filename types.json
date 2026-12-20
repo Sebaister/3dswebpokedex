@@ -9,7 +9,7 @@
     },
     "fuego": {
       "weak": ["agua", "roca", "tierra"],
-      "resist": ["fuego", "planta", "hielo", "bicho"],
+      "resist": ["fuego", "planta", "bicho"],
       "strong": ["planta", "hielo", "bicho"],
       "immune": []
     },
@@ -44,9 +44,9 @@
       "immune": []
     },
     "veneno": {
-      "weak": ["tierra", "psiquico"],
-      "resist": ["planta", "lucha", "veneno", "bicho"],
-      "strong": ["planta"],
+      "weak": ["tierra", "psiquico", "bicho"],
+      "resist": ["planta", "lucha", "veneno"],
+      "strong": ["planta", "bicho"],
       "immune": []
     },
     "tierra": {
@@ -65,12 +65,12 @@
       "weak": ["bicho"],
       "resist": ["lucha", "psiquico"],
       "strong": ["lucha", "veneno"],
-      "immune": []
+      "immune": ["fantasma"]
     },
     "bicho": {
-      "weak": ["fuego", "volador", "roca"],
+      "weak": ["fuego", "volador", "roca", "veneno"],
       "resist": ["planta", "lucha", "tierra"],
-      "strong": ["planta", "psiquico"],
+      "strong": ["planta", "psiquico", "veneno"],
       "immune": []
     },
     "roca": {
@@ -82,7 +82,7 @@
     "fantasma": {
       "weak": ["fantasma"],
       "resist": ["veneno", "bicho"],
-      "strong": ["psiquico", "fantasma"],
+      "strong": ["fantasma"],
       "immune": ["normal", "lucha"]
     },
     "dragon": {
@@ -145,9 +145,9 @@
     },
     "lucha": {
       "weak": ["volador", "psiquico"],
-      "resist": ["bicho", "roca"],
-      "strong": ["normal", "hielo", "roca"],
-      "immune": ["fantasma"]
+      "resist": ["bicho", "roca", "siniestro"],
+      "strong": ["normal", "hielo", "roca", "acero", "siniestro"],
+      "immune": []
     },
     "veneno": {
       "weak": ["tierra", "psiquico"],
@@ -175,7 +175,7 @@
     },
     "bicho": {
       "weak": ["fuego", "volador", "roca"],
-      "resist": ["planta", "lucha"],
+      "resist": ["planta", "lucha", "tierra"],
       "strong": ["planta", "psiquico", "siniestro"],
       "immune": []
     },
@@ -287,7 +287,7 @@
     },
     "bicho": {
       "weak": ["fuego", "volador", "roca"],
-      "resist": ["planta", "lucha"],
+      "resist": ["planta", "lucha", "tierra"],
       "strong": ["planta", "psiquico", "siniestro"],
       "immune": []
     },

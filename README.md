@@ -1,6 +1,6 @@
 # 📱 3DS Web Pokédex
 
-**Website / Sitio web:** [sebaister.github.io/3dswebpokedex](https://sebaister.github.io/3dswebpokedex)
+**Website / Sitio web:** [sebaister.github.io/3DSTablaTipoPokemon](https://sebaister.github.io/3DSTablaTipoPokemon/)
 
 ## 🇪🇸 Español
 
