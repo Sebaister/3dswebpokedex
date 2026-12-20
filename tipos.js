@@ -135,13 +135,13 @@ function nombreRegion(region) {
     return nombre === "Unova" && currentLang !== "en" ? "Teselia" : nombre;
 }
 
-// Mapa pequeño; al tocarlo se abre la versión grande
-function mapaDeRegion(region, ampliar, conNombres) {
+// Mapa de la región
+function mapaDeRegion(region, conNombres) {
     if (REGIONES.indexOf(region) < 0) return "";
-    var html = "<a href='mapas/" + region + "-g.jpg?v=2' class='mapa'><img src='mapas/" + region + ".jpg?v=2' alt='" + region + "'></a>" +
-               "<div class='enlaces-mapa'><a href='mapas/" + region + "-g.jpg?v=2' class='evo-link'>" + ampliar + "</a>";
+    var html = "<div class='mapa'><img src='mapas/" + region + ".jpg?v=2' alt='" + region + "'></div>" +
+               "<div class='enlaces-mapa'>";
     if (CON_NOMBRES.indexOf(region) >= 0) {
-        html += " <a href='mapas/" + region + "-n.jpg?v=2' class='evo-link'>" + conNombres + "</a>";
+        html += "<a href='mapas/" + region + "-n.jpg?v=2' class='evo-link'>" + conNombres + "</a>";
     }
     return html + "</div>";
 }

@@ -774,3 +774,28 @@ body.pagina-ficha:not(.pagina-dex) #arriba { height: auto; padding-bottom: 4px; 
 #resumen .fila-resumen { margin-top: 2px; line-height: 15px; }
 #resumen .chip.icono { padding: 0 2px; line-height: 12px; }
 #resumen .chip.icono:before { width: 11px; height: 11px; margin: 0; vertical-align: -2px; -webkit-background-size: 11px 11px; background-size: 11px 11px; }
+
+/* ---------- Todos los botones con la altura de "Buscar" (20px) ---------- */
+button, select, input[type="submit"], input[type="text"],
+.button, .button-small, .enlaces-mapa .evo-link, .rejilla .button, .rejilla select, #inicio .fila-tipos .button, .barra-top .button-small {
+    height: 20px !important;
+    min-height: 0 !important;
+    line-height: 18px !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    -webkit-box-sizing: border-box;
+    box-sizing: border-box;
+    vertical-align: middle;
+}
+a.button, a.button-small, .enlaces-mapa a.evo-link { display: inline-block; }
+.rejilla a.button, .button-back a.button { display: block; }
+.button img { height: 14px; width: 14px; vertical-align: -2px; }
+.nav-button img { max-height: 18px; }
+
+/* Barra de búsqueda: el mismo margen (2px) arriba y abajo del botón Buscar */
+#search-container { padding: 2px 0 !important; border-top: 0; min-height: 0; }
+#search-container .nav-container { height: 20px; line-height: 20px; }
+#search-container .nav-button, #search-container form, #search-container input { vertical-align: top; }
+#search-container input { margin-top: 0; margin-bottom: 0; }
+#search-container .nav-arrow { width: 18px; height: 18px; margin: 1px 0 0; }
+#abajo { padding-bottom: 26px; }

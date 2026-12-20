@@ -1,9 +1,9 @@
 // Lista, favoritos, equipo y calculadora (ES5, compatible con 3DS)
 var textos = {
     "es": {
-        "back": "Volver", "search": "Buscar", "mapas": "Mapas", "zoom_map": "Ampliar mapa", "named_map": "Mapa con nombres",
+        "back": "Volver", "search": "Buscar", "mapas": "Mapas", "named_map": "Mapa con nombres",
         "credit": "Mapas: WikiDex. Pokémon es de Nintendo.", "lista": "Lista", "favoritos": "Favoritos",
-        "equipo": "Equipo", "calc": "Calculadora", "all_gens": "Todas las gen.", "all_types": "Todos los tipos",
+        "equipo": "Equipo", "calc": "Calculadora", "all_gens": "Todas las gen.", "region_de": "Región {0}", "all_types": "Todos los tipos",
         "prev": "Anterior", "next": "Siguiente", "none": "No hay resultados.",
         "no_favs": "Aún no tienes favoritos. Marca ☆ en la ficha de un Pokémon.",
         "no_team": "Tu equipo está vacío. Pulsa +Equipo en la ficha de un Pokémon.",
@@ -15,9 +15,9 @@ var textos = {
         "error": "Error al cargar los datos"
     },
     "en": {
-        "back": "Back", "search": "Search", "mapas": "Maps", "zoom_map": "Enlarge map", "named_map": "Map with names",
+        "back": "Back", "search": "Search", "mapas": "Maps", "named_map": "Map with names",
         "credit": "Maps: WikiDex. Pokémon belongs to Nintendo.", "lista": "List", "favoritos": "Favorites",
-        "equipo": "Team", "calc": "Calculator", "all_gens": "All gens", "all_types": "All types",
+        "equipo": "Team", "calc": "Calculator", "all_gens": "All gens", "region_de": "{0} (region)", "all_types": "All types",
         "prev": "Previous", "next": "Next", "none": "No results.",
         "no_favs": "No favorites yet. Tap ☆ on a Pokémon page.",
         "no_team": "Your team is empty. Tap +Team on a Pokémon page.",
@@ -42,6 +42,7 @@ var vista = "lista";
 var filtro = { gen: "", tipo: "", pagina: 0 };
 var calc = { a: "fuego", b: "" };
 var formas = {};
+var regiones = {};   // datos/regiones.json: Pokédex de cada región, en su orden
 var CATEGORIAS = ["alola", "galar", "hisui", "paldea", "mega", "otra"];
 
 function t(clave) {
@@ -102,6 +103,15 @@ function opcionesTipos(actual, primera) {
 
 // ---------- Lista ----------
 
+// "r-kanto" -> "kanto"
+function regionFiltrada() {
+    return filtro.gen.indexOf("r-") === 0 ? filtro.gen.substring(2) : "";
+}
+
+function textoRegion(clave) {
+    return t("region_de").replace("{0}", nombreRegion(clave));
+}
+
 function filtrados() {
     var lista = [];
     var origen = pokemons;
@@ -113,9 +123,15 @@ function filtrados() {
         }
         origen.sort(function(a, b) { return a.id - b.id || a.clave - b.clave; });
     }
+    var region = regionFiltrada();
+    if (region) {
+        origen = [];
+        var ids = regiones[region] || [];
+        for (var r = 0; r < ids.length; r++) origen.push(pokemons[ids[r] - 1]);
+    }
     for (var i = 0; i < origen.length; i++) {
         var p = origen[i];
-        if (!porForma && filtro.gen && determinarGeneracion(p.id) !== filtro.gen + "gen") continue;
+        if (!porForma && !region && filtro.gen && determinarGeneracion(p.id) !== filtro.gen + "gen") continue;
         if (filtro.tipo) {
             var coincide = false;
             for (var j = 0; j < p.tipos.length; j++) {
@@ -142,7 +158,15 @@ function pasarPagina(direccion) {
     return false;
 }
 
+// Con una generación elegida se muestran todos; las regiones y el resto van por páginas
+function porPagina(total) {
+    if (/^[1-9]$/.test(filtro.gen)) return total;
+    // Algunas regiones tienen cientos: de a 160 para no agotar la memoria de la consola
+    return regionFiltrada() ? 160 : POR_PAGINA;
+}
+
 function botonesPagina(paginas) {
+    if (paginas < 2) return "";
     return "<div class='paginas'><a href='#' class='button-small azul' onclick='return pasarPagina(-1);'" +
            (filtro.pagina > 0 ? "" : " style='visibility:hidden'") + ">" + t("prev") + "</a> " +
            (filtro.pagina + 1) + " / " + paginas +
@@ -153,6 +177,7 @@ function botonesPagina(paginas) {
 function vistaLista() {
     var gens = opcion("", t("all_gens"), filtro.gen);
     for (var g = 1; g <= 9; g++) gens += opcion(g, "Gen " + g, filtro.gen);
+    for (var clave in regiones) gens += opcion("r-" + clave, textoRegion(clave), filtro.gen);
     for (var c = 0; c < CATEGORIAS.length; c++) gens += opcion(CATEGORIAS[c], t(CATEGORIAS[c]), filtro.gen);
     document.getElementById("controles").innerHTML =
         "<select id='f-gen' onchange='cambiarFiltro();'>" + gens + "</select>" +
@@ -161,12 +186,13 @@ function vistaLista() {
     var lista = filtrados();
     if (!lista.length) return t("none");
 
-    var paginas = Math.ceil(lista.length / POR_PAGINA);
+    var tamano = porPagina(lista.length);
+    var paginas = Math.ceil(lista.length / tamano);
     if (filtro.pagina >= paginas || filtro.pagina < 0) filtro.pagina = 0;
 
     var html = botonesPagina(paginas) + "<div class='rejilla'>";
-    var fin = Math.min(lista.length, (filtro.pagina + 1) * POR_PAGINA);
-    for (var i = filtro.pagina * POR_PAGINA; i < fin; i++) html += tarjeta(lista[i]);
+    var fin = Math.min(lista.length, (filtro.pagina + 1) * tamano);
+    for (var i = filtro.pagina * tamano; i < fin; i++) html += tarjeta(lista[i]);
     return html + "</div>" + botonesPagina(paginas);
 }
 
@@ -289,7 +315,7 @@ function vistaMapas() {
     var opciones = "";
     for (var i = 0; i < REGIONES.length; i++) opciones += opcion(REGIONES[i], nombreRegion(REGIONES[i]), region);
     document.getElementById("controles").innerHTML = "<select onchange='elegirRegion(this.value);'>" + opciones + "</select>";
-    return mapaDeRegion(region, t("zoom_map"), t("named_map")) + "<p class='note'>" + t("credit") + "</p>";
+    return mapaDeRegion(region, t("named_map")) + "<p class='note'>" + t("credit") + "</p>";
 }
 
 // ---------- Pantalla de arriba ----------
@@ -303,10 +329,10 @@ function dibujarArriba() {
     if (vista === "lista") {
         var total = filtrados().length;
         var partes = [];
-        if (filtro.gen) partes.push(CATEGORIAS.indexOf(filtro.gen) >= 0 ? t(filtro.gen) : "Gen " + filtro.gen);
+        if (filtro.gen) partes.push(regionFiltrada() ? textoRegion(regionFiltrada()) : (CATEGORIAS.indexOf(filtro.gen) >= 0 ? t(filtro.gen) : "Gen " + filtro.gen));
         html = LOGO + "<div class='dato-grande'>" + total + " Pokémon</div>" +
                "<div>" + partes.join("") + (filtro.tipo ? " " + chipTipo(filtro.tipo) : "") + "</div>";
-        if (total) html += "<div class='tenue'>" + (filtro.pagina + 1) + " / " + Math.ceil(total / POR_PAGINA) + "</div>";
+        if (total > porPagina(total)) html += "<div class='tenue'>" + (filtro.pagina + 1) + " / " + Math.ceil(total / porPagina(total)) + "</div>";
     } else if (vista === "favoritos") {
         html = LOGO + "<div class='dato-grande'>★ " + porIds(leerLista("pokeFavs")).length + "</div>";
     } else if (vista === "equipo") {
@@ -369,9 +395,12 @@ pedirJSON("types.json?v=3", function(tipos) {
     tabla = tipos.gen6;
     pedirJSON("pokedata.json?v=3", function(datos) {
         pedirJSON("datos/formas.json?v=3", function(variantes) {
-            formas = variantes;
-            pokemons = datos;
-            dibujar();
+            pedirJSON("datos/regiones.json?v=1", function(listas) {
+                regiones = listas || {};
+                formas = variantes;
+                pokemons = datos;
+                dibujar();
+            });
         });
     });
 });

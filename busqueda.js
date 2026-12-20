@@ -345,8 +345,8 @@ function datoAntiguo(clave, tipo, gen, campo) {
 }
 
 // El Pokémon tal y como era en la generación elegida
-function segunGen(pokemon) {
-    var gen = genDe(pokemon);
+function segunGen(pokemon, genPedida) {
+    var gen = genPedida || genDe(pokemon);
     var clave = claveDe(pokemon);
     var copia = {};
     for (var k in pokemon) copia[k] = pokemon[k];
@@ -389,18 +389,45 @@ function tablaDe(gen) {
     return typesData[gen === 1 ? "gen1" : (gen < 6 ? "gen2" : "gen6")];
 }
 
+// Generaciones seguidas en las que no cambia nada de lo que se muestra: [desde, hasta]
+var cacheGrupos = {};
+
+function gruposGen(pokemon) {
+    var grupos = [];
+    var anterior = null;
+    var extra = datosExtra(pokemon);
+    var clave = claveDe(pokemon);
+    if (cacheGrupos.clave === clave && cacheGrupos.extra === extra &&
+        cacheGrupos.historia === historia && cacheGrupos.tablas === typesData) return cacheGrupos.grupos;
+    for (var g = generacionDe(pokemon.id); g <= GEN_ACTUAL; g++) {
+        var copia = segunGen(pokemon, g);
+        var habs = extra ? habilidadesSegunGen(claveDe(pokemon), extra.a, g) : [];
+        var firma = JSON.stringify([copia.tipos, copia.stats, habs, g >= 3, calcularInteracciones(copia.tipos, g)]);
+        if (firma === anterior) grupos[grupos.length - 1][1] = g;
+        else grupos.push([g, g]);
+        anterior = firma;
+    }
+    cacheGrupos = { clave: clave, extra: extra, historia: historia, tablas: typesData, grupos: grupos };
+    return grupos;
+}
+
+function textoGrupo(grupo) {
+    return "Gen " + grupo[0] + (grupo[1] > grupo[0] ? "-" + grupo[1] : "");
+}
+
 function dibujarSelectorGen(pokemon) {
     var caja = document.getElementById("selector-gen");
-    var primera = generacionDe(pokemon.id);
-    if (pokemon.clave || primera >= GEN_ACTUAL) {
+    if (pokemon.clave || generacionDe(pokemon.id) >= GEN_ACTUAL) {
         caja.innerHTML = "";
         return;
     }
     var gen = genDe(pokemon);
+    var grupos = gruposGen(pokemon);
     var html = getText("view_as") + " <select onchange='elegirGen(this.value);'>";
-    for (var g = primera; g <= GEN_ACTUAL; g++) {
-        html += "<option value='" + g + "'" + (g === gen ? " selected" : "") + ">Gen " + g +
-                (g === GEN_ACTUAL ? " (" + getText("current") + ")" : "") + "</option>";
+    for (var i = 0; i < grupos.length; i++) {
+        var g = grupos[i];
+        html += "<option value='" + g[1] + "'" + (gen >= g[0] && gen <= g[1] ? " selected" : "") + ">" + textoGrupo(g) +
+                (g[1] === GEN_ACTUAL ? " (" + getText("current") + ")" : "") + "</option>";
     }
     caja.innerHTML = html + "</select>";
 }
@@ -419,6 +446,13 @@ function totalStats(pokemon) {
 function actualizarCabecera(pokemon) {
     var extra = datosExtra(pokemon);
     var i;
+    var grupoVisto = null;
+    if (!pokemon.clave) {
+        var grupos = gruposGen(pokemon), vista = genDe(pokemon);
+        for (var k = 0; k < grupos.length; k++) {
+            if (vista >= grupos[k][0] && vista <= grupos[k][1]) grupoVisto = grupos[k];
+        }
+    }
     pokemon = segunGen(pokemon);
     document.getElementById("arriba").className = "tema " + normalizarTipo(pokemon.tipos[0]);
     document.getElementById("pokeName").innerHTML = pokemon.id + ". " + pokemon.nombre;
@@ -433,7 +467,7 @@ function actualizarCabecera(pokemon) {
     document.getElementById("pokeData").innerHTML = datos;
 
     var resumen = "";
-    if (pokemon.gen < GEN_ACTUAL) document.getElementById("pokeData").innerHTML += " &nbsp;<b style='color:#8CF'>Gen " + pokemon.gen + "</b>";
+    if (grupoVisto && grupoVisto[1] < GEN_ACTUAL) document.getElementById("pokeData").innerHTML += " &nbsp;<b style='color:#8CF'>" + textoGrupo(grupoVisto) + "</b>";
 
     var interacciones = calcularInteracciones(pokemon.tipos, pokemon.gen);
     if (interacciones) {
@@ -779,7 +813,7 @@ function mapaMarcado(region, lugares) {
         if (c) marcas += "<span class='marca' id='marca-" + id + "' style='left:" + c[0] / 10 + "%;top:" + c[1] / 10 +
                          "%;width:" + c[2] / 10 + "%;height:" + c[3] / 10 + "%'></span>";
     }
-    var mapa = mapaDeRegion(region, getText("zoom_map"), getText("named_map"));
+    var mapa = mapaDeRegion(region, getText("named_map"));
     if (!marcas) return mapa;
     var imagen = "<img src='mapas/" + region + ".jpg?v=2' alt='" + region + "'>";
     return "<div class='mapa-marcado' id='mapa-" + region + "'>" + imagen + marcas + "</div>" +
@@ -1095,7 +1129,7 @@ function manejarTeclas(event) {
     var i;
 
     for (i = 0; i < items.length; i++) {
-        if (items[i].classList.contains("selected")) seleccionado = i;
+        if (/\bselected\b/.test(items[i].className)) seleccionado = i;
     }
 
     var navegables = [
@@ -1133,8 +1167,8 @@ function manejarTeclas(event) {
         event.preventDefault();
         var nuevo = event.keyCode === 40 ? seleccionado + 1 : seleccionado - 1;
         if (nuevo >= 0 && nuevo < items.length) {
-            if (seleccionado >= 0) items[seleccionado].classList.remove("selected");
-            items[nuevo].classList.add("selected");
+            if (seleccionado >= 0) items[seleccionado].className = items[seleccionado].className.replace(/ ?\bselected\b/, "");
+            items[nuevo].className += " selected";
         }
     } else if (event.keyCode === 13) {
         if (visibles && seleccionado >= 0) {
@@ -1226,11 +1260,14 @@ window.onload = function() {
 // indica dónde empieza esa pantalla, 220px más abajo que la superior.
 (function() {
     var DESFASE = /Nintendo 3DS/.test(navigator.userAgent) ? 220 : 0;
+    var anterior = null;
     function colocar() {
-        var arriba = document.getElementById("arriba");
-        if (!arriba) return;
         var y = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
-        arriba.style.top = (y > DESFASE ? y - DESFASE : 0) + "px";
+        var top = y > DESFASE ? y - DESFASE : 0;
+        var arriba = top !== anterior && document.getElementById("arriba");
+        if (!arriba) return;
+        anterior = top;
+        arriba.style.top = top + "px";
     }
     window.addEventListener("load", colocar, false);
     window.addEventListener("scroll", colocar, false);
