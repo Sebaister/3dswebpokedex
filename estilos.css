@@ -756,3 +756,15 @@ select {
 .mapa-marcado .marca { position: absolute; border: 2px solid #e6006f; border-radius: 4px; margin: -2px 0 0 -2px; -webkit-box-shadow: 0 0 0 1px #FFF; box-shadow: 0 0 0 1px #FFF; }
 .mapa-marcado .marca.sel { border: 3px solid #FFF; background-color: rgba(230,0,111,0.65); -webkit-box-shadow: 0 0 0 3px #e6006f; box-shadow: 0 0 0 3px #e6006f; z-index: 2; }
 .lugar { color: #8CF; text-decoration: none; }
+
+/* Cinco controles en la barra de la ficha */
+.barra-top .acciones .button-small { padding-left: 5px; padding-right: 5px; margin-left: 1px; }
+
+/* La ficha del Pokémon queda fija arriba, igual que la barra de abajo */
+body.pagina-ficha:not(.pagina-dex) #arriba { position: fixed; top: 0; left: 0; right: 0; z-index: 900; }
+#arriba:not(.tema) { background-color: #10131a; }
+body.pagina-ficha:not(.pagina-dex) .barra-top { margin-top: 220px; }
+
+/* La ficha fija ocupa solo lo que mide: al subir, el contenido aprovecha el resto de la pantalla.
+   Los botones siguen empezando en 220px (pantalla táctil). */
+body.pagina-ficha:not(.pagina-dex) #arriba { height: auto; padding-bottom: 4px; }

@@ -5,7 +5,7 @@
     <title>Buscar Pokémon</title>
     <meta name="viewport" content="width=320, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="format-detection" content="telephone=no">
-    <link rel="stylesheet" href="estilos.css?v=18">
+    <link rel="stylesheet" href="estilos.css?v=23">
     <script>
     // Sistema de idiomas simple para 3DS
     var translations = {
@@ -155,6 +155,7 @@
         <a href="pokedex.html" class="button-small azul" id="menu-btn">Pokédex</a>
         <select id="btn-lang" onchange="changeLang(this.value);"><option value="la">Latino</option><option value="es">España</option><option value="en">English</option></select>
         <span class="acciones">
+            <a href="#" onclick="return alternarShiny();" class="button-small gris" id="shiny-btn">Shiny</a>
             <a href="#" onclick="return alternarFavorito();" class="button-small gris" id="fav-btn">☆</a>
             <a href="#" onclick="return alternarEquipo();" class="button-small gris" id="team-btn">+Equipo</a>
         </span>
@@ -185,8 +186,8 @@
         </div>
     </div>
 
-    <script src="tipos.js?v=18"></script>
-    <script src="busqueda.js?v=18"></script>
+    <script src="tipos.js?v=23"></script>
+    <script src="busqueda.js?v=23"></script>
     <script>
         function updatePageTexts() {
             document.getElementById('back-btn').textContent = getText('back');

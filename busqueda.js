@@ -225,6 +225,27 @@ function mostrarMissingno(texto) {
     window.scrollTo(0, 0);
 }
 
+var verShiny = false;   // se mantiene al pasar de un Pokémon a otro
+
+// La imagen se carga aparte para no bloquear la interfaz
+function cargarSprite(pokemon) {
+    var imagen = document.getElementById("pokeImg");
+    var clave = claveDe(pokemon);
+    var shiny = verShiny;
+    imagen.src = "sprites/MissingNo.png";
+    precargarImagen(shiny ? "sprites/shiny/" + clave + ".png" : rutaSprite(clave), function(img) {
+        // Si mientras tanto se pidió otra imagen, no pisarla
+        if (img && ultimoPokemon && claveDe(ultimoPokemon) === clave && shiny === verShiny) imagen.src = img.src;
+    });
+}
+
+function alternarShiny() {
+    verShiny = !verShiny;
+    actualizarBotones();
+    if (ultimoPokemon) cargarSprite(ultimoPokemon);
+    return false;
+}
+
 function mostrarResultado(pokemon) {
     textoNoEncontrado = null;
     ultimoPokemon = pokemon;
@@ -235,13 +256,7 @@ function mostrarResultado(pokemon) {
     document.getElementById("ficha").style.display = "block";
     document.getElementById("abajo").style.display = "block";
 
-    // La imagen se carga aparte para no bloquear la interfaz
-    var imagen = document.getElementById("pokeImg");
-    imagen.src = "sprites/MissingNo.png";
-    precargarImagen(rutaSprite(claveDe(pokemon)), function(img) {
-        // Si mientras tanto se pidió otro Pokémon, no pisarlo
-        if (img && ultimoPokemon && claveDe(ultimoPokemon) === claveDe(pokemon)) imagen.src = img.src;
-    });
+    cargarSprite(pokemon);
 
     actualizarInfoPokemon();
     cargarExtra(pokemon);
@@ -775,7 +790,8 @@ function senalar(id) {
     marca.className = "marca sel";
     var y = 0;
     for (var e = marca.parentNode; e; e = e.offsetParent) y += e.offsetTop;
-    window.scrollTo(0, y > 8 ? y - 8 : 0);
+    var tapa = document.getElementById("arriba").offsetHeight + 8;
+    window.scrollTo(0, y > tapa ? y - tapa : 0);   // justo bajo la ficha fija
     return false;
 }
 
@@ -896,6 +912,8 @@ function actualizarBotones() {
     var id = ultimoPokemon ? claveDe(ultimoPokemon) : 0;
     var esFav = leerLista("pokeFavs").indexOf(id) >= 0;
     var enEquipo = leerLista("pokeTeam").indexOf(id) >= 0;
+
+    document.getElementById("shiny-btn").className = "button-small " + (verShiny ? "activo" : "gris");
 
     fav.textContent = esFav ? "★" : "☆";
     fav.className = "button-small " + (esFav ? "activo" : "gris");
@@ -1076,6 +1094,7 @@ function manejarTeclas(event) {
         document.getElementById("back-btn"),
         document.getElementById("menu-btn"),
         document.getElementById("btn-lang"),
+        document.getElementById("shiny-btn"),
         document.getElementById("fav-btn"),
         document.getElementById("team-btn"),
         document.getElementById("tab-info"),
