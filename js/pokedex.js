@@ -207,7 +207,15 @@ function vistaMapas() {
     var opciones = "";
     for (var i = 0; i < REGIONES.length; i++) opciones += opcion(REGIONES[i], nombreRegion(REGIONES[i]), region);
     document.getElementById("controles").innerHTML = "<select onchange='elegirRegion(this.value);'>" + opciones + "</select>";
-    return mapaDeRegion(region) + "<p class='note'>" + getText("credit") + "</p>";
+    cargarDato(URL_SECTORES, function() {}, dibujar);
+    var anterior = estadoMapa[region];
+    var mapa = mapaPorPartes(region, null);
+    // Se mantiene el sector elegido mientras se cambia de vista y se vuelve
+    if (mapa && anterior && sectoresDe(region)) {
+        estadoMapa[region].sector = anterior.sector;
+        mapa = "<div id='mw-" + region + "'>" + htmlMapa(region) + "</div>";
+    }
+    return (mapa || mapaDeRegion(region)) + "<p class='note'>" + getText("credit") + "</p>";
 }
 
 // ---------- Pantalla de arriba ----------
@@ -236,7 +244,7 @@ function dibujarArriba() {
         }
         html += "</div>";
     } else {
-        html = "<img class='mapa-arriba' src='mapas/" + region + ".jpg?v=2' alt=''><div>" + nombreRegion(region) + "</div>";
+        html = "<img class='mapa-arriba' src='mapas/" + region + ".jpg?v=4' alt=''><div>" + nombreRegion(region) + "</div>";
     }
     document.getElementById("info-dex").innerHTML = html;
 }

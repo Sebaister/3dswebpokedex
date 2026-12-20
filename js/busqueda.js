@@ -925,27 +925,43 @@ function panelFormas(pokemon) {
 
 var zonasComun = null;
 var zonasCache = {};
-var zonasMapa = null;   // zonas/mapa.json: lugar -> [x, y, ancho, alto] en milésimas del mapa
 
-// Mapa de la región con un recuadro en cada lugar de la lista
+// Mapa de la región con un recuadro en cada lugar de la lista (por partes si la región las tiene)
 function mapaMarcado(region, lugares) {
-    var marcas = "";
+    var hay = false;
     for (var id in lugares) {
+        if (zonasMapa[id]) hay = true;
+    }
+    if (!hay) return mapaDeRegion(region);
+    var porPartes = mapaPorPartes(region, lugares);
+    if (porPartes) return porPartes;
+    var marcas = "";
+    for (id in lugares) {
         var c = zonasMapa[id];
         if (c) marcas += "<span class='marca' id='marca-" + id + "' style='left:" + c[0] / 10 + "%;top:" + c[1] / 10 +
                          "%;width:" + c[2] / 10 + "%;height:" + c[3] / 10 + "%'></span>";
     }
-    var mapa = mapaDeRegion(region);
-    if (!marcas) return mapa;
-    var imagen = "<img src='mapas/" + region + ".jpg?v=2' alt='" + region + "'>";
-    return "<div class='mapa-marcado' id='mapa-" + region + "'>" + imagen + marcas + "</div>" +
+    return "<div class='mapa-marcado' id='mapa-" + region + "'><img src='mapas/" + region + ".jpg?v=4' alt='" + region + "'>" + marcas + "</div>" +
            "<div class='tenue'>" + getText("tap_place") + "</div>";
 }
 
-// Resalta un lugar y sube el mapa a la pantalla de arriba
+// Resalta un lugar, ampliando la parte del mapa donde está, y sube el mapa a la pantalla de arriba
 function senalar(id) {
+    var region, i;
+    for (var r in estadoMapa) {
+        if (estadoMapa[r].lugares[id]) region = r;
+    }
+    if (region && zonasMapa[id]) {
+        var est = estadoMapa[region];
+        var destino = sectorDeCaja(region, zonasMapa[id]);
+        // Sin sector que lo contenga se deja el mapa entero; si ya se ve, no se cambia
+        if (sectoresDe(region) && est.sector !== destino && !(est.sector === 0 && !destino)) est.sector = destino;
+        est.sel = id;
+        var contenedor = document.getElementById("mw-" + region);
+        if (contenedor) contenedor.innerHTML = htmlMapa(region);
+    }
     var marcas = document.getElementById("panel").getElementsByTagName("span");
-    for (var i = 0; i < marcas.length; i++) {
+    for (i = 0; i < marcas.length; i++) {
         if (marcas[i].className.indexOf("marca") === 0) marcas[i].className = "marca";
     }
     var marca = document.getElementById("marca-" + id);
@@ -975,8 +991,9 @@ function cargarZonas(pokemon) {
             refrescar();
         });
     }
+    cargarDato(URL_SECTORES, function() {}, refrescar);
     if (!zonasMapa) {
-        pedirJSON("datos/zonas/mapa.json?v=1", function(datos) {
+        pedirJSON("datos/zonas/mapa.json?v=3", function(datos) {
             zonasMapa = datos || {};
             refrescar();
         });

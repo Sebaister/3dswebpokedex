@@ -281,7 +281,7 @@ select { background-color: #1c2130; color: #FFF; border: 1px solid #3a4460; bord
 .mapa-marcado { position: relative; margin: 4px 0; }
 .mapa-marcado img { display: block; width: 100%; height: auto; }
 .mapa-marcado .marca { position: absolute; border: 2px solid #e6006f; border-radius: 4px; margin: -2px 0 0 -2px; -webkit-box-shadow: 0 0 0 1px #FFF; box-shadow: 0 0 0 1px #FFF; }
-.mapa-marcado .marca.sel { border: 3px solid #FFF; background-color: rgba(230,0,111,0.65); -webkit-box-shadow: 0 0 0 3px #e6006f; box-shadow: 0 0 0 3px #e6006f; z-index: 2; }
+.mapa-marcado .marca.sel { border: 3px solid #FFF; background-color: rgba(230,0,111,0.3); -webkit-box-shadow: 0 0 0 3px #e6006f; box-shadow: 0 0 0 3px #e6006f; z-index: 2; }
 .lugar { color: #8CF; text-decoration: none; }
 
 /* Cinco controles en la barra de la ficha */
@@ -480,3 +480,5 @@ html.movil .editor select { height: 38px !important; line-height: 36px !importan
 .juego-equipo { margin: 4px 0; font-size: 11px; }
 .juego-equipo select { font-size: 11px; max-width: 200px; }
 .tarjeta.fuera { opacity: 0.6; }
+.sectores { margin: 4px 0; text-align: center; }
+.sectores .button-small { margin: 1px; }

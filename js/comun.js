@@ -170,7 +170,7 @@ function nombreRegion(region) {
 // Mapa de la región
 function mapaDeRegion(region) {
     if (REGIONES.indexOf(region) < 0) return "";
-    return "<div class='mapa'><img src='mapas/" + region + ".jpg?v=2' alt='" + region + "'></div>";
+    return "<div class='mapa'><img src='mapas/" + region + ".jpg?v=4' alt='" + region + "'></div>";
 }
 
 // ---------- Posición de la página ----------
