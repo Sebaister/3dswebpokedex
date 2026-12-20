@@ -108,7 +108,7 @@ function renderizarTipos() {
 
 function loadData() {
     var xhr = new XMLHttpRequest();
-    xhr.open('GET', 'types.json?v=2', true);
+    xhr.open('GET', 'types.json?v=4', true);
     xhr.onreadystatechange = function() {
         if (xhr.readyState === 4) {
             if (xhr.status === 200) {

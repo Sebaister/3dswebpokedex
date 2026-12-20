@@ -1,25 +1,33 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Tablas de Tipos Pokémon</title>
+    <title>Pokédex 3DS</title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=320, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="format-detection" content="telephone=no">
-    <link rel="stylesheet" href="estilos.css?v=2">
+    <link rel="stylesheet" href="estilos.css?v=18">
     <script>
     // Sistema de idiomas simple para 3DS
     var translations = {
         "es": {
-            "title": "Tablas de Tipos Pokémon",
+            "title": "Pokédex 3DS",
             "gen1": "Gen 1",
             "gen2": "Gen 2-5",
             "gen6": "Gen 6+",
             "search": "Buscar Pokémon",
+            "list": "Lista",
+            "favs": "Favoritos",
+            "team": "Mi equipo",
+            "calc": "Calculadora",
+            "maps": "Mapas",
+            "charts": "Tipos:",
+            "of_day": "Pokémon del día",
             "gen1_title": "Generación 1",
             "gen2_title": "Generaciones 2-5",
             "gen6_title": "Generación 6+",
             "back": "Volver",
             "changes": "<strong>Cambios:</strong><br>• Tipo Hada añadido<br>• Cambios en Acero<br>• Cambios en Planta<br>• Nuevas inmunidades",
+            "changes2": "<strong>Cambios:</strong><br>• Se suman Acero y Siniestro<br>• Fantasma ahora afecta a Psíquico<br>• Fuego ahora resiste Hielo<br>• Cambios entre Bicho y Veneno",
             "weak_against": "Débil contra:",
             "resistant_to": "Resistente a:",
             "strong_against": "Fuerte contra:",
@@ -29,16 +37,24 @@
             "error_connection": "Error de conexión"
         },
         "en": {
-            "title": "Pokémon Type Charts",
+            "title": "Pokédex 3DS",
             "gen1": "Gen 1",
             "gen2": "Gen 2-5",
             "gen6": "Gen 6+",
             "search": "Search Pokémon",
+            "list": "List",
+            "favs": "Favorites",
+            "team": "My team",
+            "calc": "Calculator",
+            "maps": "Maps",
+            "charts": "Types:",
+            "of_day": "Pokémon of the day",
             "gen1_title": "Generation 1",
             "gen2_title": "Generations 2-5",
             "gen6_title": "Generation 6+",
             "back": "Back",
             "changes": "<strong>Changes:</strong><br>• Fairy type added<br>• Steel type changes<br>• Grass type changes<br>• New immunities",
+            "changes2": "<strong>Changes:</strong><br>• Steel and Dark types added<br>• Ghost now affects Psychic<br>• Fire now resists Ice<br>• Bug and Poison changes",
             "weak_against": "Weak against:",
             "resistant_to": "Resistant to:",
             "strong_against": "Strong against:",
@@ -49,65 +65,66 @@
         }
     };
     
-    // Idioma actual
-    var currentLang = "es";
-    
-    // Intentar cargar idioma guardado
+    // Español latino: el de España con sus diferencias
+    translations.la = {};
+    for (var clave in translations.es) translations.la[clave] = translations.es[clave];
+    translations.la.changes = translations.es.changes.replace("Tipo Hada añadido", "Se agregó el tipo Hada");
+    translations.la.changes2 = translations.es.changes2.replace("Bicho y Veneno", "Insecto y Veneno");
+
+    // El latino es el idioma principal
+    var currentLang = "la";
     try {
-        var savedLang = localStorage.getItem("pokeLanguage");
-        if (savedLang && (savedLang === "es" || savedLang === "en")) {
-            currentLang = savedLang;
-        }
+        var savedLang = localStorage.getItem("pokeLang2");
+        if (savedLang === "es" || savedLang === "en") currentLang = savedLang;
     } catch(e) {
         // Ignorar errores (3DS puede no soportar localStorage)
     }
-    
-    // Función para cambiar idioma
-    function changeLang() {
-        currentLang = (currentLang === "es") ? "en" : "es";
-        
-        // Guardar preferencia
+
+    function changeLang(idioma) {
+        currentLang = idioma;
         try {
-            localStorage.setItem("pokeLanguage", currentLang);
-        } catch(e) {
-            // Ignorar errores
-        }
-        
-        // Actualizar textos
+            localStorage.setItem("pokeLang2", currentLang);
+        } catch(e) {}
         updatePageTexts();
-        
         return false;
     }
-    
-    // Función para obtener texto traducido
+
     function getText(key) {
         return translations[currentLang][key] || key;
     }
     </script>
 </head>
 <body>
-    <h1 id="mainTitle">Tablas de Tipos Pokémon</h1>
-    
-    <div class="menu">
-        <div class="button-container">
-            <a href="#gen1" class="button" tabindex="1" id="btn-gen1">Gen 1</a>
-            <a href="#gen2" class="button" tabindex="2" id="btn-gen2">Gen 2-5</a>
-            <a href="#gen6" class="button" tabindex="3" id="btn-gen6">Gen 6+</a>
-            <a href="busqueda.html" class="button" tabindex="4" id="btn-search">Buscar Pokémon</a>
+    <div id="inicio">
+        <!-- Pantalla de arriba: solo para mirar -->
+        <div id="inicio-arriba">
+            <h1 id="mainTitle">Pokédex 3DS</h1>
+            <img id="inicio-logo" src="sprites/pokelogo.png" alt="Pokémon">
+            <div id="dia"></div>
         </div>
-        <div class="lang-switch">
-            <a href="#" onclick="return changeLang();" class="button-small" tabindex="5" id="btn-lang">English</a>
-        </div>
-    </div>
 
-    <!-- Logo por defecto -->
-    <div id="defaultLogo" style="text-align: center; margin-top: 20px;">
-        <img src="sprites/pokelogo.png" alt="Pokémon Logo" style="max-width: 80%; height: auto;">
+        <!-- Pantalla de abajo: táctil -->
+        <div class="menu">
+            <a href="busqueda.html" class="button principal" tabindex="1"><img src="iconos/menu-buscar.png" alt=""><span id="btn-search">Buscar Pokémon</span></a>
+            <table class="rejilla">
+                <tr><td><a href="pokedex.html#lista" class="button azul" tabindex="2"><img src="iconos/menu-lista.png" alt=""><span id="btn-list">Lista</span></a></td><td><a href="pokedex.html#favoritos" class="button azul" tabindex="3"><img src="iconos/menu-favs.png" alt=""><span id="btn-favs">Favoritos</span></a></td></tr>
+                <tr><td><a href="pokedex.html#equipo" class="button azul" tabindex="4"><img src="iconos/menu-equipo.png" alt=""><span id="btn-team">Mi equipo</span></a></td><td><a href="pokedex.html#calc" class="button azul" tabindex="5"><img src="iconos/menu-calc.png" alt=""><span id="btn-calc">Calculadora</span></a></td></tr>
+                <tr><td><a href="pokedex.html#mapas" class="button azul"><img src="iconos/menu-mapas.png" alt=""><span id="btn-maps">Mapas</span></a></td><td><select id="btn-lang" onchange="changeLang(this.value);"><option value="la">Latino</option><option value="es">España</option><option value="en">English</option></select></td></tr>
+            </table>
+            <div class="fila-tipos">
+                <span class="menu-titulo" id="charts-title">Tipos</span>
+                <a href="#gen1" class="button" tabindex="6" id="btn-gen1">Gen 1</a>
+                <a href="#gen2" class="button" tabindex="7" id="btn-gen2">Gen 2-5</a>
+                <a href="#gen6" class="button" tabindex="8" id="btn-gen6">Gen 6+</a>
+            </div>
+        </div>
     </div>
 
     <!-- GENERACIÓN 1 -->
     <div id="gen1" class="content">
+        <div class="gen-arriba">
         <h2 id="gen1-heading">Generación 1</h2>
+        </div>
         <div class="type-menu" id="gen1-types"></div>
         <div id="gen1-details"></div>
         <div class="button-back">
@@ -117,7 +134,10 @@
 
     <!-- GENERACIÓN 2-5 -->
     <div id="gen2" class="content">
+        <div class="gen-arriba">
         <h2 id="gen2-heading">Generaciones 2-5</h2>
+        <div class="note" id="gen2-changes"></div>
+        </div>
         <div class="type-menu" id="gen2-types"></div>
         <div id="gen2-details"></div>
         <div class="button-back">
@@ -127,6 +147,7 @@
 
     <!-- GENERACIÓN 6+ -->
     <div id="gen6" class="content">
+        <div class="gen-arriba">
         <h2 id="gen6-heading">Generación 6+</h2>
         <div class="note" id="gen6-changes">
             <strong>Cambios:</strong><br>
@@ -135,6 +156,7 @@
             • Cambios en Planta<br>
             • Nuevas inmunidades
         </div>
+        </div>
         <div class="type-menu" id="gen6-types"></div>
         <div id="gen6-details"></div>
         <div class="button-back">
@@ -142,25 +164,45 @@
         </div>
     </div>
 
-    <script src="tipos.js?v=2"></script>
-    <script src="script.js?v=2"></script>
+    <script src="tipos.js?v=18"></script>
+    <script src="script.js?v=18"></script>
     <script>
-        // Función optimizada para manejar la visibilidad del logo
-        function actualizarLogoVisibilidad() {
-            var hash = window.location.hash;
-            var defaultLogo = document.getElementById('defaultLogo');
-            if (defaultLogo) {
-                defaultLogo.style.display = (hash && hash !== '#') ? 'none' : 'block';
-            }
+        // Pokémon del día: el mismo durante todo el día
+        var datosDia = null;
+        var idDia = 1;
+
+        function dibujarDia() {
+            if (!datosDia) return;
+            var p = datosDia[idDia - 1];
+            var tipos = "";
+            for (var i = 1; i < p.length; i++) tipos += chipTipo(p[i]);
+            document.getElementById('dia').innerHTML =
+                "<a href='busqueda.html#" + idDia + "'><table><tr><td><img src='" + rutaSprite(idDia) + "' alt=''></td>" +
+                "<td><div class='dia-titulo'>" + getText('of_day') + "</div><b>" + idDia + ". " + p[0] + "</b><br>" + tipos + "</td></tr></table></a>";
         }
-        
-        // Eventos optimizados
-        window.addEventListener('hashchange', actualizarLogoVisibilidad);
+
+        function cargarDia() {
+            var hoy = new Date();
+            var dias = Math.floor((hoy.getTime() - hoy.getTimezoneOffset() * 60000) / 86400000);
+            var xhr = new XMLHttpRequest();
+            xhr.open('GET', 'datos/dia.json?v=1', true);
+            xhr.onreadystatechange = function() {
+                if (xhr.readyState === 4 && xhr.status === 200) {
+                    try {
+                        datosDia = JSON.parse(xhr.responseText);
+                        idDia = (dias * 577) % datosDia.length + 1;
+                        dibujarDia();
+                    } catch (e) {}
+                }
+            };
+            xhr.send();
+        }
+
         window.addEventListener('load', function() {
-            actualizarLogoVisibilidad();
             updatePageTexts(); // Actualizar textos al cargar
+            cargarDia();
         });
-        
+
         // Función para actualizar los textos de la página según el idioma
         function updatePageTexts() {
             // Actualizar título principal
@@ -172,7 +214,13 @@
             document.getElementById('btn-gen2').textContent = getText('gen2');
             document.getElementById('btn-gen6').textContent = getText('gen6');
             document.getElementById('btn-search').textContent = getText('search');
-            document.getElementById('btn-lang').textContent = getText('language');
+            document.getElementById('btn-list').textContent = getText('list');
+            document.getElementById('btn-favs').textContent = getText('favs');
+            document.getElementById('btn-team').textContent = getText('team');
+            document.getElementById('btn-calc').textContent = getText('calc');
+            document.getElementById('charts-title').textContent = getText('charts');
+            document.getElementById('btn-lang').value = currentLang;
+            document.getElementById('btn-maps').textContent = getText('maps');
             
             // Actualizar títulos de secciones
             document.getElementById('gen1-heading').textContent = getText('gen1_title');
@@ -185,10 +233,12 @@
             document.getElementById('back-btn3').textContent = getText('back');
             
             // Actualizar cambios de gen6
+            document.getElementById('gen2-changes').innerHTML = getText('changes2');
             document.getElementById('gen6-changes').innerHTML = getText('changes');
             
             // Volver a dibujar los tipos en el idioma actual
             renderizarTipos();
+            dibujarDia();
         }
     </script>
 </body>

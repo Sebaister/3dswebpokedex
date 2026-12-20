@@ -10,17 +10,17 @@ var MAX_IMAGE_CACHE = 10; // Límite de imágenes en caché (memoria limitada en
 
 // ---------- Carga de datos ----------
 
-function pedirJSON(url, alTerminar) {
+function pedirJSON(url, alTerminar, silencioso) {
     var xhr = new XMLHttpRequest();
     var avisado = false;
     function fallo(clave) {
         if (avisado) return;
         avisado = true;
-        alert(getText(clave));
+        if (!silencioso) alert(getText(clave));
         alTerminar(null);
     }
     // Cache-busting para evitar respuestas obsoletas en la caché de la 3DS
-    xhr.open("GET", url + "?ts=" + new Date().getTime(), true);
+    xhr.open("GET", url + (url.indexOf("?") < 0 ? "?ts=" + new Date().getTime() : ""), true);
     xhr.onreadystatechange = function() {
         if (xhr.readyState !== 4) return;
         if (xhr.status !== 200) {
@@ -53,10 +53,20 @@ function cargarDatos() {
 
         pedirJSON("./types.json", function(tipos) {
             typesData = tipos || {};
-            quitarIndicador();
-            var input = document.getElementById("pokeInput");
-            if (input) input.disabled = false;
-            abrirDesdeHash();
+            pedirJSON("datos/terminos.json?v=1", function(datos) {
+                terminos = datos || {};
+            }, true);
+            pedirJSON("datos/historia.json?v=1", function(cambios) {
+                historia = cambios || {};
+            }, true);
+            pedirJSON("datos/formas.json?v=3", function(datos) {
+                formas = datos || {};
+                indexarFormas();
+                quitarIndicador();
+                var input = document.getElementById("pokeInput");
+                if (input) input.disabled = false;
+                abrirDesdeHash();
+            }, true);
         });
     });
 }
@@ -87,7 +97,37 @@ function inicializarIndices() {
 
 // ---------- Búsqueda ----------
 
+// ---------- Formas regionales y variantes ----------
+
+var formas = {};          // datos/formas.json
+var formasPorEspecie = {};
+var NOMBRES_STATS = ["hp", "attack", "defense", "special-attack", "special-defense", "speed"];
+
+function indexarFormas() {
+    for (var clave in formas) {
+        var especie = formas[clave][0];
+        if (!formasPorEspecie[especie]) formasPorEspecie[especie] = [];
+        formasPorEspecie[especie].push(parseInt(clave, 10));
+    }
+}
+
+function pokemonForma(clave) {
+    var f = formas[clave];
+    var base = f && pokeData[f[0] - 1];
+    if (!base) return null;
+    var stats = {};
+    for (var i = 0; i < NOMBRES_STATS.length; i++) stats[NOMBRES_STATS[i]] = f[4][i];
+    return { id: base.id, clave: clave, forma: f, nombre: f[[1, 2, 10][indiceIdioma()]],
+             tipos: f[3], stats: stats, evolucion: base.evolucion };
+}
+
+// Número que identifica lo que se está viendo (especie o forma)
+function claveDe(pokemon) {
+    return pokemon.clave || pokemon.id;
+}
+
 function pokemonPorId(id) {
+    if (id > 10000) return pokemonForma(id);
     // Los ids son correlativos, así que el índice es id - 1
     var pokemon = pokeData[id - 1];
     return pokemon && pokemon.id === id ? pokemon : null;
@@ -127,7 +167,7 @@ function buscar() {
     }
     var pokemon = buscarPokemon(texto);
     if (!pokemon) {
-        alert(getText("pokemon_not_found"));
+        mostrarMissingno(input.value);
         return;
     }
     ocultarSugerencias();
@@ -137,7 +177,7 @@ function buscar() {
 function verPokemon(id) {
     var pokemon = pokemonPorId(id);
     if (pokemon) {
-        document.getElementById("pokeInput").value = id;
+        document.getElementById("pokeInput").value = pokemon.id;
         mostrarResultado(pokemon);
         window.scrollTo(0, 0);
     }
@@ -158,37 +198,346 @@ function guardarEnHash(id) {
 
 // ---------- Mostrar resultado ----------
 
+var pestanaActual = leerLista("pokeTab")[0] || "info";
+var infoCache = {};      // bloques de datos/p*.json ya descargados
+var habilidades = null;  // datos/habilidades.json
+
+// Búsqueda sin resultado: ficha de MissingNo.
+var textoNoEncontrado = null;
+
+function mostrarMissingno(texto) {
+    ultimoPokemon = null;
+    textoNoEncontrado = texto;
+    ocultarSugerencias();
+    guardarEnHash("");
+    document.getElementById("logoContainer").style.display = "none";
+    document.getElementById("ficha").style.display = "block";
+    document.getElementById("abajo").style.display = "none";
+    document.getElementById("arriba").className = "";
+    document.getElementById("pokeImg").src = "sprites/MissingNo.png";
+    document.getElementById("pokeName").innerHTML = "??? MissingNo.";
+    document.getElementById("pokeGenus").innerHTML = getText("pokemon_not_found");
+    document.getElementById("pokeTypes").innerHTML = "";
+    var seguro = texto.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    document.getElementById("pokeData").innerHTML = "\"" + seguro + "\"";
+    document.getElementById("resumen").innerHTML = getText("enter_name_number");
+    actualizarBotones();
+    window.scrollTo(0, 0);
+}
+
 function mostrarResultado(pokemon) {
+    textoNoEncontrado = null;
     ultimoPokemon = pokemon;
-    guardarEnHash(pokemon.id);
+    guardarEnHash(claveDe(pokemon));
     ocultarSugerencias();
 
-    var logo = document.getElementById("logoContainer");
-    if (logo) logo.style.display = "none";
-
-    document.getElementById("resultado").style.display = "block";
-    document.getElementById("pokeName").innerHTML = pokemon.id + ". " + pokemon.nombre;
-    actualizarInfoPokemon();
+    document.getElementById("logoContainer").style.display = "none";
+    document.getElementById("ficha").style.display = "block";
+    document.getElementById("abajo").style.display = "block";
 
     // La imagen se carga aparte para no bloquear la interfaz
     var imagen = document.getElementById("pokeImg");
     imagen.src = "sprites/MissingNo.png";
-    precargarImagen(rutaSprite(pokemon.id), function(img) {
+    precargarImagen(rutaSprite(claveDe(pokemon)), function(img) {
         // Si mientras tanto se pidió otro Pokémon, no pisarlo
-        if (img && ultimoPokemon === pokemon) imagen.src = img.src;
+        if (img && ultimoPokemon && claveDe(ultimoPokemon) === claveDe(pokemon)) imagen.src = img.src;
     });
+
+    actualizarInfoPokemon();
+    cargarExtra(pokemon);
+}
+
+// Descripción, habilidades, etc. se piden de 100 en 100
+function bloqueDe(id) {
+    return Math.floor((id - 1) / 100);
+}
+
+function datosExtra(pokemon) {
+    var bloque = infoCache[bloqueDe(pokemon.id)];
+    var extra = bloque && habilidades ? bloque[pokemon.id] : null;
+    if (!extra || !pokemon.forma) return extra;
+    var copia = {};
+    for (var k in extra) copia[k] = extra[k];
+    var f = pokemon.forma;
+    if (f[5].length) copia.a = f[5];
+    if (f[6]) copia.h = f[6];
+    if (f[7]) copia.w = f[7];
+    copia.ev = f[8];
+    return copia;
+}
+
+function cargarExtra(pokemon) {
+    var n = bloqueDe(pokemon.id);
+    function refrescar() {
+        if (ultimoPokemon && claveDe(ultimoPokemon) === claveDe(pokemon) && datosExtra(pokemon)) actualizarInfoPokemon();
+    }
+    function fallo() {
+        if (ultimoPokemon && claveDe(ultimoPokemon) === claveDe(pokemon) && pestanaActual === "info") {
+            document.getElementById("panel").innerHTML = getText("error_load_data");
+        }
+    }
+    if (!habilidades) {
+        pedirJSON("datos/habilidades.json?v=3", function(datos) {
+            if (!datos) return fallo();
+            habilidades = datos;
+            refrescar();
+        }, true);
+    }
+    if (!infoCache[n]) {
+        pedirJSON("datos/p" + n + ".json?v=2", function(datos) {
+            if (!datos) return fallo();
+            infoCache[n] = datos;
+            refrescar();
+        }, true);
+    }
+}
+
+// Posición de cada idioma en los datos: España, inglés, latino
+function indiceIdioma() {
+    return currentLang === "en" ? 1 : (currentLang === "la" ? 2 : 0);
+}
+
+// ---------- Generaciones ----------
+
+var historia = {};   // datos/historia.json: lo que cambió entre generaciones
+var GEN_ACTUAL = 9;
+
+function generacionDe(id) {
+    return parseInt(determinarGeneracion(id), 10);
+}
+
+// Generación elegida (las formas y los Pokémon posteriores se ven como hoy)
+function genDe(pokemon) {
+    var gen = leerLista("pokeGen")[0] || GEN_ACTUAL;
+    if (pokemon.clave || gen < generacionDe(pokemon.id)) return GEN_ACTUAL;
+    return gen;
+}
+
+function elegirGen(gen) {
+    guardarLista("pokeGen", [parseInt(gen, 10)]);
+    actualizarInfoPokemon();
+}
+
+// Cada cambio guarda la última generación en la que valía el dato antiguo
+function datoAntiguo(clave, tipo, gen, campo) {
+    var lista = (historia[clave] || {})[tipo] || [];
+    for (var i = 0; i < lista.length; i++) {
+        if (lista[i][0] >= gen && (campo === null || lista[i][1][campo] !== undefined)) {
+            return campo === null ? lista[i][1] : lista[i][1][campo];
+        }
+    }
+    return undefined;
+}
+
+// El Pokémon tal y como era en la generación elegida
+function segunGen(pokemon) {
+    var gen = genDe(pokemon);
+    var clave = claveDe(pokemon);
+    var copia = {};
+    for (var k in pokemon) copia[k] = pokemon[k];
+    copia.gen = gen;
+    copia.tipos = datoAntiguo(clave, "t", gen, null) || pokemon.tipos;
+
+    var stats = {};
+    for (var i = 0; i < NOMBRES_STATS.length; i++) {
+        var nombre = NOMBRES_STATS[i];
+        var antes = datoAntiguo(clave, "s", gen, i + 1);
+        stats[nombre] = antes !== undefined ? antes : pokemon.stats[nombre];
+    }
+    if (gen === 1) {
+        // En Gen 1 había una sola estadística "Especial"
+        var especial = datoAntiguo(clave, "s", 1, 9);
+        stats = { "hp": stats.hp, "attack": stats.attack, "defense": stats.defense,
+                  "special": especial !== undefined ? especial : stats["special-attack"], "speed": stats.speed };
+    }
+    copia.stats = stats;
+    return copia;
+}
+
+function habilidadesSegunGen(clave, actuales, gen) {
+    if (gen < 3) return [];
+    var ranuras = {};
+    var i;
+    for (i = 0; i < actuales.length; i++) ranuras[actuales[i][1] ? 3 : i + 1] = actuales[i];
+    for (var r = 1; r <= 3; r++) {
+        var antes = datoAntiguo(clave, "a", gen, r);
+        if (antes !== undefined) ranuras[r] = antes[0] ? antes : null;
+    }
+    var lista = [];
+    for (i = 1; i <= 3; i++) {
+        if (ranuras[i]) lista.push(ranuras[i]);
+    }
+    return lista;
+}
+
+function tablaDe(gen) {
+    return typesData[gen === 1 ? "gen1" : (gen < 6 ? "gen2" : "gen6")];
+}
+
+function dibujarSelectorGen(pokemon) {
+    var caja = document.getElementById("selector-gen");
+    var primera = generacionDe(pokemon.id);
+    if (pokemon.clave || primera >= GEN_ACTUAL) {
+        caja.innerHTML = "";
+        return;
+    }
+    var gen = genDe(pokemon);
+    var html = getText("view_as") + " <select onchange='elegirGen(this.value);'>";
+    for (var g = primera; g <= GEN_ACTUAL; g++) {
+        html += "<option value='" + g + "'" + (g === gen ? " selected" : "") + ">Gen " + g +
+                (g === GEN_ACTUAL ? " (" + getText("current") + ")" : "") + "</option>";
+    }
+    caja.innerHTML = html + "</select>";
+}
+
+function medidas(extra) {
+    return (extra.h / 10).toFixed(1) + " m &nbsp; " + (extra.w / 10).toFixed(1) + " kg";
+}
+
+function totalStats(pokemon) {
+    var total = 0;
+    for (var stat in pokemon.stats) total += pokemon.stats[stat];
+    return total;
+}
+
+// Pantalla superior
+function actualizarCabecera(pokemon) {
+    var extra = datosExtra(pokemon);
+    var i;
+    pokemon = segunGen(pokemon);
+    document.getElementById("arriba").className = "tema " + normalizarTipo(pokemon.tipos[0]);
+    document.getElementById("pokeName").innerHTML = pokemon.id + ". " + pokemon.nombre;
+    document.getElementById("pokeGenus").innerHTML = extra ? extra.ge[indiceIdioma()] : "&nbsp;";
+
+    var tipos = "";
+    for (i = 0; i < pokemon.tipos.length; i++) tipos += chipTipo(pokemon.tipos[i]);
+    document.getElementById("pokeTypes").innerHTML = tipos;
+
+    var datos = (extra ? medidas(extra) + "<br>" : "") + getText("total") + ": <b>" + totalStats(pokemon) + "</b>";
+    if (extra && extra.l) datos += " &nbsp;<b style='color:#FC0'>" + getText(extra.l === 2 ? "mythical" : "legendary") + "</b>";
+    document.getElementById("pokeData").innerHTML = datos;
+
+    var resumen = "";
+    if (pokemon.gen < GEN_ACTUAL) document.getElementById("pokeData").innerHTML += " &nbsp;<b style='color:#8CF'>Gen " + pokemon.gen + "</b>";
+
+    var interacciones = calcularInteracciones(pokemon.tipos, pokemon.gen);
+    if (interacciones) {
+        resumen = "<b>" + getText("weak") + "</b> ";
+        if (!interacciones.weak.length) resumen += getText("no_weak");
+        for (i = 0; i < interacciones.weak.length; i++) {
+            resumen += chipTipo(interacciones.weak[i].tipo, interacciones.weak[i].extra);
+        }
+        if (interacciones.immune.length) {
+            resumen += "<br><b>" + getText("immune") + "</b> ";
+            for (i = 0; i < interacciones.immune.length; i++) resumen += chipTipo(interacciones.immune[i].tipo);
+        }
+    }
+    document.getElementById("resumen").innerHTML = resumen;
+}
+
+function cambiarPestana(nombre) {
+    pestanaActual = nombre;
+    guardarLista("pokeTab", [nombre]);
+    actualizarPanel();
+    window.scrollTo(0, 0);
+}
+
+// Pantalla inferior
+function actualizarPanel() {
+    if (!ultimoPokemon) return;
+    var nombres = ["info", "stats", "types", "zones", "evo", "forms"];
+    for (var i = 0; i < nombres.length; i++) {
+        document.getElementById("tab-" + nombres[i]).className = nombres[i] === pestanaActual ? "activo" : "";
+    }
+    var constructores = { info: panelInfo, stats: panelStats, types: panelTipos,
+                          zones: panelZonas, evo: panelEvolucion, forms: panelFormas };
+    var otras = formasPorEspecie[ultimoPokemon.id];
+    document.getElementById("tab-forms").textContent = getText("tab_forms") + (otras ? " " + (otras.length + 1) : "");
+    var vista = pestanaActual === "info" || pestanaActual === "stats" || pestanaActual === "types";
+    dibujarSelectorGen(ultimoPokemon);
+    document.getElementById("panel").innerHTML = constructores[pestanaActual](vista ? segunGen(ultimoPokemon) : ultimoPokemon);
 }
 
 function actualizarInfoPokemon() {
-    if (!ultimoPokemon) return;
-    document.getElementById("pokeInfo").innerHTML = construirInfoHTML(ultimoPokemon);
-    mostrarDetallesTipos(ultimoPokemon.tipos);
+    if (!ultimoPokemon) {
+        if (textoNoEncontrado !== null) mostrarMissingno(textoNoEncontrado);
+        return;
+    }
+    // El nombre de una forma depende del idioma
+    if (ultimoPokemon.clave) ultimoPokemon = pokemonForma(ultimoPokemon.clave);
+    actualizarCabecera(ultimoPokemon);
+    actualizarBotones();
+    actualizarPanel();
 }
 
 // Se llama desde busqueda.html al cambiar el idioma
 function onLanguageChange() {
+    actualizarBotones();
     actualizarInfoPokemon();
 }
+
+// ---------- Pestaña Info ----------
+
+var gruposHuevo = {
+    1: ["Monstruo", "Monster", "Monstruo"], 2: ["Agua 1", "Water 1", "Agua 1"], 3: ["Bicho", "Bug", "Insecto"], 4: ["Volador", "Flying", "Volador"],
+    5: ["Campo", "Field", "Campo"], 6: ["Hada", "Fairy", "Hada"], 7: ["Planta", "Grass", "Planta"], 8: ["Humanoide", "Human-Like", "Humanoide"],
+    9: ["Agua 3", "Water 3", "Agua 3"], 10: ["Mineral", "Mineral", "Mineral"], 11: ["Amorfo", "Amorphous", "Amorfo"], 12: ["Agua 2", "Water 2", "Agua 2"],
+    13: ["Ditto", "Ditto", "Ditto"], 14: ["Dragón", "Dragon", "Dragón"], 15: ["No puede criar", "Undiscovered", "No puede criar"]
+};
+
+var crecimientos = {
+    1: ["Lento", "Slow", "Lento"], 2: ["Medio", "Medium Fast", "Medio"], 3: ["Rápido", "Fast", "Rápido"],
+    4: ["Parabólico", "Medium Slow", "Parabólico"], 5: ["Errático", "Erratic", "Errático"], 6: ["Fluctuante", "Fluctuating", "Fluctuante"]
+};
+
+function fila(etiqueta, valor) {
+    return "<tr><td><b>" + getText(etiqueta) + "</b></td><td>" + valor + "</td></tr>";
+}
+
+function textoGenero(g) {
+    if (g < 0) return getText("genderless");
+    var hembra = g * 12.5;
+    return "<span style='color:#6AF'>♂ " + (100 - hembra) + "%</span> / <span style='color:#F8A'>♀ " + hembra + "%</span>";
+}
+
+function panelInfo(pokemon) {
+    var extra = datosExtra(pokemon);
+    if (!extra) return getText("loading");
+    var l = indiceIdioma();
+    var i;
+
+    var html = "<div>" + extra.d[l] + "</div>";
+
+    html += "<div class='titulo-seccion'>" + getText("abilities") + "</div>";
+    var lista = habilidadesSegunGen(claveDe(pokemon), extra.a, pokemon.gen);
+    for (i = 0; i < lista.length; i++) {
+        var habilidad = habilidades[lista[i][0]];
+        if (!habilidad) continue;
+        html += "<div class='familia'><b>" + habilidad[[0, 1, 4][l]] + "</b>" +
+                (lista[i][1] ? " (" + getText("hidden") + ")" : "") +
+                "<div class='condiciones'>" + habilidad[[2, 3, 5][l]] + "</div></div>";
+    }
+    if (!lista.length) html += "-";
+
+    var grupos = [];
+    for (i = 0; i < extra.gg.length; i++) grupos.push(gruposHuevo[extra.gg[i]][l]);
+
+    html += "<table class='datos'>";
+    html += fila("category", extra.ge[l]);
+    html += fila("height", (extra.h / 10).toFixed(1) + " m");
+    html += fila("weight", (extra.w / 10).toFixed(1) + " kg");
+    html += fila("catch_rate", extra.c + " / 255");
+    html += fila("gender", textoGenero(extra.g));
+    html += fila("egg_groups", grupos.join(", "));
+    html += fila("egg_cycles", extra.e + " " + getText("cycles") + " (~" + (extra.e * 256) + " " + getText("steps") + ")");
+    html += fila("happiness", extra.f);
+    html += fila("growth", crecimientos[extra.r][l]);
+    html += fila("base_exp", extra.x);
+    html += "</table>";
+    return html;
+}
+
+// ---------- Pestaña Stats ----------
 
 var clavesStats = {
     "hp": "hp",
@@ -198,6 +547,13 @@ var clavesStats = {
     "special-defense": "special_defense",
     "speed": "speed"
 };
+var ordenStats = ["hp", "attack", "defense", "special-attack", "special-defense", "speed"];
+clavesStats.special = "special";
+
+// En Gen 1 cambian las estadísticas
+function ordenDe(pokemon) {
+    return pokemon.gen === 1 ? ["hp", "attack", "defense", "special", "speed"] : ordenStats;
+}
 
 function colorBarra(valor) {
     if (valor < 60) return "#F44";
@@ -206,46 +562,157 @@ function colorBarra(valor) {
     return "#26F";
 }
 
-function construirInfoHTML(pokemon) {
-    var i;
-    var html = "<b>" + getText("types") + "</b> ";
-    for (i = 0; i < pokemon.tipos.length; i++) {
-        html += '<span class="type-btn ' + normalizarTipo(pokemon.tipos[i]) + '">' + nombreTipo(pokemon.tipos[i]) + '</span> ';
+// Mínimo: IV 0, EV 0, naturaleza en contra. Máximo: IV 31, EV 252, naturaleza a favor.
+function rango(stat, base, nivel) {
+    var min = Math.floor((2 * base) * nivel / 100);
+    var max = Math.floor((2 * base + 31 + 63) * nivel / 100);
+    if (stat === "hp") {
+        if (base === 1) return "1"; // Shedinja
+        return (min + nivel + 10) + "-" + (max + nivel + 10);
     }
+    // Se multiplica por enteros para evitar errores de redondeo
+    return Math.floor((min + 5) * 9 / 10) + "-" + Math.floor((max + 5) * 11 / 10);
+}
 
-    html += "<br><a href='index.html#gen6' class='table-button'>" + getText("check_type_chart") + "</a><br>";
-
-    html += "<b>" + getText("stats") + "</b><table class='stats'>";
-    var total = 0;
-    for (var stat in pokemon.stats) {
+function panelStats(pokemon) {
+    var html = "<table class='stats'>";
+    var i, stat;
+    var orden = ordenDe(pokemon);
+    for (i = 0; i < orden.length; i++) {
+        stat = orden[i];
         var valor = pokemon.stats[stat];
-        total += valor;
-        html += "<tr><td>" + getText(clavesStats[stat] || stat) + "</td><td class='valor'>" + valor +
+        html += "<tr><td>" + getText(clavesStats[stat]) + "</td><td class='valor'>" + valor +
                 "</td><td class='celda-barra'><div class='barra' style='width:" + Math.round(valor * 100 / 255) +
                 "%;background-color:" + colorBarra(valor) + "'></div></td></tr>";
     }
-    html += "<tr><td><b>" + getText("total") + "</b></td><td class='valor'><b>" + total + "</b></td><td></td></tr></table>";
+    html += "<tr><td><b>" + getText("total") + "</b></td><td class='valor'><b>" + totalStats(pokemon) + "</b></td><td></td></tr></table>";
 
-    var previo = preEvoluciones[pokemon.id];
-    if (previo) {
-        html += "<br><b>" + getText("evolves_from") + "</b> " + enlacePokemon(previo) + "<br>";
+    var extra = datosExtra(pokemon);
+    if (extra && pokemon.gen >= 3) {
+        var evs = [];
+        for (i = 0; i < ordenStats.length; i++) {
+            if (extra.ev[i] && ordenStats[i]) evs.push("+" + extra.ev[i] + " " + getText(clavesStats[ordenStats[i]]));
+        }
+        html += "<div class='titulo-seccion'>" + getText("evs") + "</div>" + evs.join(", ");
     }
 
-    if (pokemon.evolucion.length > 0) {
-        html += "<br><b>" + getText("evolves_to") + "</b>";
-        for (i = 0; i < pokemon.evolucion.length; i++) {
-            var evo = pokemon.evolucion[i];
-            var destino = pokemonPorNombre[simplificar(evo.b)];
-            html += "<div class='evo'>" + (destino ? enlacePokemon(destino) : evo.b) + "<br>";
-            for (var c = 0; c < evo.condiciones.length; c++) {
-                html += "- " + traducirCondicion(evo.condiciones[c]) + "<br>";
-            }
+    if (pokemon.gen < 3) return html + historialStats(pokemon);
+    html += "<div class='titulo-seccion'>" + getText("range") + "</div><table class='datos'><tr><th></th><th>" +
+            getText("level") + " 50</th><th>" + getText("level") + " 100</th></tr>";
+    for (i = 0; i < orden.length; i++) {
+        stat = orden[i];
+        html += "<tr><td>" + getText(clavesStats[stat]) + "</td><td>" + rango(stat, pokemon.stats[stat], 50) +
+                "</td><td>" + rango(stat, pokemon.stats[stat], 100) + "</td></tr>";
+    }
+    return html + "</table>" + historialStats(pokemon);
+}
+
+// Estadísticas que han cambiado con el tiempo
+function historialStats(pokemon) {
+    var lista = (historia[claveDe(pokemon)] || {}).s || [];
+    if (!lista.length) return "";
+    var html = "<div class='titulo-seccion'>" + getText("changes") + "</div>";
+    for (var i = 0; i < lista.length; i++) {
+        var partes = [];
+        for (var n in lista[i][1]) {
+            var nombre = n === "9" ? "special" : clavesStats[NOMBRES_STATS[n - 1]];
+            partes.push(getText(nombre) + " " + lista[i][1][n]);
+        }
+        html += "<div><b>" + getText("until") + " " + lista[i][0] + ":</b> " + partes.join(", ") + "</div>";
+    }
+    return html;
+}
+
+// ---------- Pestaña Tipos ----------
+
+// Calcula con la tabla Gen 6+ porque los tipos de pokedata.json son los actuales
+function calcularInteracciones(tipos, gen) {
+    var tabla = tablaDe(gen || GEN_ACTUAL);
+    if (!tabla || !tipos || !tipos.length) return null;
+
+    var defensa = multiplicadores(tipos, tabla);
+    var fuerte = fuerteContra(tipos, tabla);
+    var resultado = { weak: [], resist: [], immune: [], strong: [] };
+    var i;
+    for (var atacante in defensa) {
+        var m = defensa[atacante];
+        var entrada = { tipo: atacante, extra: textoMultiplicador(m) };
+        if (m === 0) resultado.immune.push({ tipo: atacante, extra: "" });
+        else if (m > 1) resultado.weak.push(entrada);
+        else if (m < 1) resultado.resist.push(entrada);
+    }
+    for (i = 0; i < fuerte.length; i++) {
+        resultado.strong.push({ tipo: fuerte[i], extra: "" });
+    }
+    // Primero las debilidades x4 y las resistencias x1/4
+    resultado.weak.sort(function(a, b) { return defensa[b.tipo] - defensa[a.tipo]; });
+    resultado.resist.sort(function(a, b) { return defensa[a.tipo] - defensa[b.tipo]; });
+    return resultado;
+}
+
+function panelTipos(pokemon) {
+    var datos = calcularInteracciones(pokemon.tipos, pokemon.gen);
+    if (!datos) return getText("error_load_data");
+
+    var secciones = [
+        { texto: "weak_against", lista: datos.weak },
+        { texto: "resistant_to", lista: datos.resist },
+        { texto: "immune_to", lista: datos.immune },
+        { texto: "strong_against", lista: datos.strong }
+    ];
+    var html = "<div class='type-header'>" + getText("interactions") + "</div>";
+    for (var s = 0; s < secciones.length; s++) {
+        var lista = secciones[s].lista;
+        if (!lista.length) continue;
+        html += "<div class='type-section'><strong>" + getText(secciones[s].texto) + "</strong>";
+        for (var i = 0; i < lista.length; i++) html += chipTipo(lista[i].tipo, lista[i].extra);
+        html += "</div>";
+    }
+    var cambios = (historia[claveDe(pokemon)] || {}).t || [];
+    if (cambios.length) {
+        html += "<div class='titulo-seccion'>" + getText("changes") + "</div>";
+        for (var c = 0; c < cambios.length; c++) {
+            html += "<div><b>" + getText("until") + " " + cambios[c][0] + ":</b> ";
+            for (var t = 0; t < cambios[c][1].length; t++) html += chipTipo(cambios[c][1][t]);
             html += "</div>";
         }
-    } else if (!previo) {
-        html += "<br><b>" + getText("no_evolutions") + "</b>";
     }
+    var tabla = pokemon.gen === 1 ? "gen1" : (pokemon.gen < 6 ? "gen2" : "gen6");
+    return html + "<div class='type-section'><a href='index.html#" + tabla + "' class='table-button'>" +
+           getText("check_type_chart") + "</a></div>";
+}
 
+// ---------- Pestaña Evolución ----------
+
+function panelEvolucion(pokemon) {
+    var raiz = pokemon;
+    var vueltas = 0;
+    while (preEvoluciones[raiz.id] && vueltas < 3) {
+        raiz = preEvoluciones[raiz.id];
+        vueltas++;
+    }
+    if (raiz.id === pokemon.id && !pokemon.evolucion.length) {
+        return "<b>" + getText("no_evolutions") + "</b>";
+    }
+    return "<div class='titulo-seccion'>" + getText("family") + "</div>" + ramaEvolutiva(raiz, null, 0, pokemon);
+}
+
+function ramaEvolutiva(pokemon, condiciones, nivel, actual) {
+    var html = "<div class='familia' style='margin-left:" + (nivel * 14) + "px'>" +
+               "<a href='#" + pokemon.id + "' class='evo-link" + (pokemon.id === actual.id ? " actual" : "") +
+               "' onclick='return verPokemon(" + pokemon.id + ");'><img src='" + rutaSprite(pokemon.id) +
+               "' alt=''> " + pokemon.nombre + "</a>";
+    if (condiciones) {
+        html += "<div class='condiciones'>";
+        for (var c = 0; c < condiciones.length; c++) html += "- " + traducirCondicion(condiciones[c]) + "<br>";
+        html += "</div>";
+    }
+    html += "</div>";
+
+    for (var i = 0; i < pokemon.evolucion.length && nivel < 3; i++) {
+        var destino = pokemonPorNombre[simplificar(pokemon.evolucion[i].b)];
+        if (destino) html += ramaEvolutiva(destino, pokemon.evolucion[i].condiciones, nivel + 1, actual);
+    }
     return html;
 }
 
@@ -254,7 +721,216 @@ function enlacePokemon(pokemon) {
            pokemon.nombre + "</a>";
 }
 
+// ---------- Pestaña Formas ----------
+
+function panelFormas(pokemon) {
+    var otras = formasPorEspecie[pokemon.id];
+    if (!otras) return "<b>" + getText("no_forms") + "</b>";
+
+    var todas = [pokeData[pokemon.id - 1]];
+    for (var i = 0; i < otras.length; i++) todas.push(pokemonForma(otras[i]));
+
+    var html = "<div class='titulo-seccion'>" + getText("choose_form") + "</div>";
+    for (var j = 0; j < todas.length; j++) {
+        var p = todas[j];
+        var tipos = "";
+        for (var t = 0; t < p.tipos.length; t++) tipos += chipTipo(p.tipos[t]);
+        html += "<a href='#" + claveDe(p) + "' class='forma" + (claveDe(p) === claveDe(pokemon) ? " actual" : "") +
+                "' onclick='return verPokemon(" + claveDe(p) + ");'><img src='" + rutaSprite(claveDe(p)) +
+                "' alt=''><span>" + p.nombre + "<br>" + tipos + "</span></a>";
+    }
+    return html;
+}
+
+// ---------- Pestaña Zonas ----------
+
+var zonasComun = null;
+var zonasCache = {};
+var zonasMapa = null;   // zonas/mapa.json: lugar -> [x, y, ancho, alto] en milésimas del mapa
+
+// Mapa de la región con un recuadro en cada lugar de la lista
+function mapaMarcado(region, lugares) {
+    var marcas = "";
+    for (var id in lugares) {
+        var c = zonasMapa[id];
+        if (c) marcas += "<span class='marca' id='marca-" + id + "' style='left:" + c[0] / 10 + "%;top:" + c[1] / 10 +
+                         "%;width:" + c[2] / 10 + "%;height:" + c[3] / 10 + "%'></span>";
+    }
+    var mapa = mapaDeRegion(region, getText("zoom_map"), getText("named_map"));
+    if (!marcas) return mapa;
+    var imagen = "<img src='mapas/" + region + ".jpg?v=2' alt='" + region + "'>";
+    return "<div class='mapa-marcado' id='mapa-" + region + "'>" + imagen + marcas + "</div>" +
+           "<div class='tenue'>" + getText("tap_place") + "</div>" +
+           mapa.substring(mapa.indexOf("<div class='enlaces-mapa'>"));
+}
+
+// Resalta un lugar y sube el mapa a la pantalla de arriba
+function senalar(id) {
+    var marcas = document.getElementById("panel").getElementsByTagName("span");
+    for (var i = 0; i < marcas.length; i++) {
+        if (marcas[i].className.indexOf("marca") === 0) marcas[i].className = "marca";
+    }
+    var marca = document.getElementById("marca-" + id);
+    if (!marca) return false;
+    marca.className = "marca sel";
+    var y = 0;
+    for (var e = marca.parentNode; e; e = e.offsetParent) y += e.offsetTop;
+    window.scrollTo(0, y > 8 ? y - 8 : 0);
+    return false;
+}
+
+function cargarZonas(pokemon) {
+    var n = bloqueDe(pokemon.id);
+    function refrescar() {
+        if (ultimoPokemon && pestanaActual === "zones" && zonasComun && zonasCache[bloqueDe(ultimoPokemon.id)]) actualizarPanel();
+    }
+    function fallo() {
+        if (pestanaActual === "zones") document.getElementById("panel").innerHTML = getText("error_load_data");
+    }
+    if (!zonasComun) {
+        pedirJSON("zonas/comun.json?v=3", function(datos) {
+            if (!datos) return fallo();
+            zonasComun = datos;
+            refrescar();
+        }, true);
+    }
+    if (!zonasMapa) {
+        pedirJSON("zonas/mapa.json?v=1", function(datos) {
+            zonasMapa = datos || {};
+            refrescar();
+        }, true);
+    }
+    if (!zonasCache[n]) {
+        pedirJSON("zonas/p" + n + ".json?v=4", function(datos) {
+            if (!datos) return fallo();
+            zonasCache[n] = datos;
+            refrescar();
+        }, true);
+    }
+}
+
+function juegoGuardado() {
+    return leerLista("pokeGame")[0];
+}
+
+function elegirJuego(id) {
+    guardarLista("pokeGame", [parseInt(id, 10)]);
+    actualizarPanel();
+}
+
+function panelZonas(pokemon) {
+    var bloque = zonasCache[bloqueDe(pokemon.id)];
+    if (!zonasComun || !bloque || !zonasMapa) {
+        cargarZonas(pokemon);
+        return getText("loading");
+    }
+    var l = indiceIdioma();
+    var grupos = bloque.p[pokemon.id];
+    var aviso = pokemon.forma ? "<div class='note'>" + getText("base_zones") + "</div>" : "";
+
+    if (!grupos) {
+        var previo = preEvoluciones[pokemon.id];
+        return aviso + "<b>" + getText("no_zones") + "</b>" +
+               (previo ? "<br><br>" + getText("see_previous") + " " + enlacePokemon(previo) : "");
+    }
+
+    // Juegos en los que aparece, en orden de salida
+    var juegos = [];
+    var porJuego = {};
+    var g, i;
+    for (g = 0; g < grupos.length; g++) {
+        for (i = 0; i < grupos[g][0].length; i++) {
+            juegos.push(grupos[g][0][i]);
+            porJuego[grupos[g][0][i]] = grupos[g][1];
+        }
+    }
+    juegos.sort(function(a, b) { return a - b; });
+
+    var elegido = juegoGuardado();
+    var noEsta = "";
+    if (!porJuego[elegido]) {
+        if (elegido && zonasComun.v[elegido]) {
+            noEsta = "<div class='note'>" + getText("not_in_game") + " " + zonasComun.v[elegido][l] + "</div>";
+        }
+        elegido = juegos[0];
+    }
+
+    var html = aviso + noEsta + "<b>" + getText("game") + "</b> <select onchange='elegirJuego(this.value);'>";
+    for (i = 0; i < juegos.length; i++) {
+        html += "<option value='" + juegos[i] + "'" + (juegos[i] === elegido ? " selected" : "") + ">" +
+                zonasComun.v[juegos[i]][l] + "</option>";
+    }
+    html += "</select>";
+
+    var lugares = porJuego[elegido];
+    var porRegion = {};
+    var idsRegion = {};
+    for (i = 0; i < lugares.length; i++) {
+        var lugar = bloque.l[lugares[i][0]];
+        var region = zonasComun.r[lugar[2]] || getText("other_region");
+        if (!porRegion[region]) {
+            porRegion[region] = "";
+            idsRegion[region] = {};
+        }
+        var id = lugares[i][0];
+        idsRegion[region][id] = true;
+        var nombreLugar = lugar[[0, 1, 3][l]];
+        if (zonasMapa[id]) nombreLugar = "<a href='#' class='lugar' onclick='return senalar(" + id + ");'>&#9673; " + nombreLugar + "</a>";
+        porRegion[region] += "<tr" + (zonasMapa[id] ? " onclick='senalar(" + id + ");'" : "") + "><td><b>" + nombreLugar + "</b><br>" + zonasComun.m[lugares[i][1]][l] + "</td><td class='nivel'>" +
+                             getText("lv") + " " + lugares[i][2] + (lugares[i][3] > lugares[i][2] ? "-" + lugares[i][3] : "") +
+                             (lugares[i][4] ? "<br>" + lugares[i][4] + "%" : "") + "</td></tr>";
+    }
+    for (var nombre in porRegion) {
+        html += "<div class='titulo-seccion'>" + getText("region") + " " + nombreRegion(nombre) + "</div>" +
+                mapaMarcado(nombre.toLowerCase(), idsRegion[nombre]) + "<table class='datos'>" +
+                porRegion[nombre] + "</table>";
+    }
+    return html;
+}
+
+// ---------- Favoritos y equipo ----------
+
+function actualizarBotones() {
+    var fav = document.getElementById("fav-btn");
+    var equipo = document.getElementById("team-btn");
+    var id = ultimoPokemon ? claveDe(ultimoPokemon) : 0;
+    var esFav = leerLista("pokeFavs").indexOf(id) >= 0;
+    var enEquipo = leerLista("pokeTeam").indexOf(id) >= 0;
+
+    fav.textContent = esFav ? "★" : "☆";
+    fav.className = "button-small " + (esFav ? "activo" : "gris");
+    equipo.textContent = getText(enEquipo ? "in_team" : "team");
+    equipo.className = "button-small " + (enEquipo ? "activo" : "gris");
+}
+
+function alternarEnLista(clave, maximo) {
+    if (!ultimoPokemon) return false;
+    var lista = leerLista(clave);
+    var posicion = lista.indexOf(claveDe(ultimoPokemon));
+    if (posicion >= 0) {
+        lista.splice(posicion, 1);
+    } else if (maximo && lista.length >= maximo) {
+        alert(getText("team_full"));
+        return false;
+    } else {
+        lista.push(claveDe(ultimoPokemon));
+    }
+    guardarLista(clave, lista);
+    actualizarBotones();
+    return false;
+}
+
+function alternarFavorito() {
+    return alternarEnLista("pokeFavs", 0);
+}
+
+function alternarEquipo() {
+    return alternarEnLista("pokeTeam", 6);
+}
+
 // ---------- Condiciones de evolución ----------
+
+var terminos = {};   // datos/terminos.json: [España, inglés, latino]
 
 var etiquetasEn = {
     "Nivel mínimo": "Min. level",
@@ -333,97 +1009,12 @@ function traducirCondicion(condicion) {
         etiqueta = "Método";
     }
     if (!valor || valor === "True") return etiqueta;
-    valor = valores.hasOwnProperty(valor) ? valores[valor] : arreglarSlug(valor);
+    var termino = terminos.hasOwnProperty(valor) ? terminos[valor] : null;
+    valor = termino ? termino[indiceIdioma()] : (valores.hasOwnProperty(valor) ? valores[valor] : arreglarSlug(valor));
     return etiqueta + ": " + valor;
 }
 
-// ---------- Interacciones de tipo ----------
-
-// Calcula con la tabla Gen 6+ porque los tipos de pokedata.json son los actuales
-function calcularInteracciones(tipos) {
-    var tabla = typesData.gen6;
-    if (!tabla || !tipos || !tipos.length) return null;
-
-    var defensa = {}; // tipo atacante -> multiplicador de daño recibido
-    var fuerte = [];
-    var i, j, atacante, datos;
-
-    for (atacante in tabla) {
-        defensa[atacante] = 1;
-    }
-
-    for (i = 0; i < tipos.length; i++) {
-        datos = tabla[normalizarTipo(tipos[i])];
-        if (!datos) continue;
-        for (j = 0; j < datos.weak.length; j++) defensa[datos.weak[j]] *= 2;
-        for (j = 0; j < datos.resist.length; j++) defensa[datos.resist[j]] *= 0.5;
-        for (j = 0; j < datos.immune.length; j++) defensa[datos.immune[j]] = 0;
-        for (j = 0; j < datos.strong.length; j++) {
-            if (fuerte.indexOf(datos.strong[j]) === -1) fuerte.push(datos.strong[j]);
-        }
-    }
-
-    var resultado = { weak: [], resist: [], immune: [], strong: [] };
-    for (atacante in defensa) {
-        var m = defensa[atacante];
-        if (m === 0) resultado.immune.push({ tipo: atacante, extra: "" });
-        else if (m > 1) resultado.weak.push({ tipo: atacante, extra: " (x" + m + ")" });
-        else if (m < 1) resultado.resist.push({ tipo: atacante, extra: m === 0.5 ? " (x1/2)" : " (x1/4)" });
-    }
-    for (i = 0; i < fuerte.length; i++) {
-        resultado.strong.push({ tipo: fuerte[i], extra: "" });
-    }
-    // Primero las debilidades x4 y las resistencias x1/4
-    resultado.weak.sort(function(a, b) { return defensa[b.tipo] - defensa[a.tipo]; });
-    resultado.resist.sort(function(a, b) { return defensa[a.tipo] - defensa[b.tipo]; });
-    return resultado;
-}
-
-function mostrarDetallesTipos(tipos) {
-    var contenedor = document.getElementById("typeDetails");
-    var datos = calcularInteracciones(tipos);
-    if (!datos) {
-        contenedor.style.display = "none";
-        return;
-    }
-
-    var secciones = [
-        { clase: "weak", texto: "weak_against", lista: datos.weak },
-        { clase: "resist", texto: "resistant_to", lista: datos.resist },
-        { clase: "immune", texto: "immune_to", lista: datos.immune },
-        { clase: "strong", texto: "strong_against", lista: datos.strong }
-    ];
-
-    var html = ['<div class="type-header">' + getText("interactions") + '</div>'];
-    for (var s = 0; s < secciones.length; s++) {
-        var lista = secciones[s].lista;
-        if (!lista.length) continue;
-        html.push('<div class="type-section"><strong>' + getText(secciones[s].texto) + '</strong><div class="type-list">');
-        for (var i = 0; i < lista.length; i++) {
-            html.push('<div class="type-tag ' + secciones[s].clase + ' ' + lista[i].tipo + '">' +
-                      nombreTipo(lista[i].tipo) + lista[i].extra + '</div> ');
-        }
-        html.push('</div></div>');
-    }
-
-    contenedor.innerHTML = html.join("");
-    contenedor.style.display = "block";
-}
-
 // ---------- Sprites ----------
-
-function determinarGeneracion(id) {
-    id = parseInt(id, 10);
-    var limites = [151, 251, 386, 493, 649, 721, 809, 905, 1025];
-    for (var i = 0; i < limites.length; i++) {
-        if (id <= limites[i]) return (i + 1) + "gen";
-    }
-    return "unknown";
-}
-
-function rutaSprite(id) {
-    return "sprites/" + determinarGeneracion(id) + "/" + id + ".png";
-}
 
 var imageCache = {};
 var ordenCache = [];
@@ -483,6 +1074,16 @@ function manejarTeclas(event) {
 
     var navegables = [
         document.getElementById("back-btn"),
+        document.getElementById("menu-btn"),
+        document.getElementById("btn-lang"),
+        document.getElementById("fav-btn"),
+        document.getElementById("team-btn"),
+        document.getElementById("tab-info"),
+        document.getElementById("tab-stats"),
+        document.getElementById("tab-types"),
+        document.getElementById("tab-zones"),
+        document.getElementById("tab-evo"),
+        document.getElementById("tab-forms"),
         document.getElementById("prevPokemon"),
         document.getElementById("pokeInput"),
         document.getElementById("search-btn"),
@@ -512,7 +1113,7 @@ function manejarTeclas(event) {
         if (visibles && seleccionado >= 0) {
             elegirSugerencia(items[seleccionado].getAttribute("data-id"));
             event.preventDefault();
-        } else if (activo === navegables[2]) {
+        } else if (activo.id === "pokeInput") {
             buscar();
             event.preventDefault();
         } else if (activo.tagName === "BUTTON" || (activo.tagName === "INPUT" && activo.type === "submit")) {

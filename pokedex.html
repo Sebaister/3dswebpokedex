@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Pokédex</title>
+    <meta name="viewport" content="width=320, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="format-detection" content="telephone=no">
+    <link rel="stylesheet" href="estilos.css?v=18">
+</head>
+<body class="pagina-ficha pagina-dex">
+    <!-- PANTALLA SUPERIOR: solo para mirar -->
+    <div id="arriba-dex">
+        <h1 id="seccion">Pokédex</h1>
+        <div id="info-dex"></div>
+    </div>
+
+    <!-- PANTALLA INFERIOR: táctil -->
+    <div class="barra-top">
+        <a href="index.html" class="button-small" id="back-btn">Volver</a>
+        <a href="busqueda.html" class="button-small azul" id="search-link">Buscar</a>
+        <select id="btn-lang" onchange="cambiarIdioma(this.value);"><option value="la">Latino</option><option value="es">España</option><option value="en">English</option></select>
+    </div>
+    <div class="pestanas">
+        <button type="button" id="tab-lista" onclick="abrirVista('lista');">Lista</button><button type="button" id="tab-favoritos" onclick="abrirVista('favoritos');">Favoritos</button><button type="button" id="tab-equipo" onclick="abrirVista('equipo');">Equipo</button><button type="button" id="tab-calc" onclick="abrirVista('calc');">Calculadora</button><button type="button" id="tab-mapas" onclick="abrirVista('mapas');">Mapas</button>
+    </div>
+    <div id="controles"></div>
+    <div id="vista">...</div>
+
+    <script src="tipos.js?v=18"></script>
+    <script src="pokedex.js?v=18"></script>
+</body>
+</html>
