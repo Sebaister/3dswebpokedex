@@ -769,3 +769,8 @@ body.pagina-ficha:not(.pagina-dex) .barra-top { margin-top: 220px; }
 /* La ficha fija ocupa solo lo que mide: al subir, el contenido aprovecha el resto de la pantalla.
    Los botones siguen empezando en 220px (pantalla táctil). */
 body.pagina-ficha:not(.pagina-dex) #arriba { height: auto; padding-bottom: 4px; }
+
+/* Relaciones de tipo en la tarjeta */
+#resumen .fila-resumen { margin-top: 2px; line-height: 15px; }
+#resumen .chip.icono { padding: 0 2px; line-height: 12px; }
+#resumen .chip.icono:before { width: 11px; height: 11px; margin: 0; vertical-align: -2px; -webkit-background-size: 11px 11px; background-size: 11px 11px; }

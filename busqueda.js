@@ -437,17 +437,25 @@ function actualizarCabecera(pokemon) {
 
     var interacciones = calcularInteracciones(pokemon.tipos, pokemon.gen);
     if (interacciones) {
-        resumen = "<b>" + getText("weak") + "</b> ";
-        if (!interacciones.weak.length) resumen += getText("no_weak");
-        for (i = 0; i < interacciones.weak.length; i++) {
-            resumen += chipTipo(interacciones.weak[i].tipo, interacciones.weak[i].extra);
-        }
-        if (interacciones.immune.length) {
-            resumen += "<br><b>" + getText("immune") + "</b> ";
-            for (i = 0; i < interacciones.immune.length; i++) resumen += chipTipo(interacciones.immune[i].tipo);
-        }
+        resumen = filaResumen("weak", interacciones.weak, getText("no_weak")) +
+                  filaResumen("resistant_to", interacciones.resist) +
+                  filaResumen("immune", interacciones.immune) +
+                  filaResumen("strong_against", interacciones.strong);
     }
     document.getElementById("resumen").innerHTML = resumen;
+}
+
+// Una línea de la tarjeta: etiqueta y tipos
+function filaResumen(clave, lista, vacio) {
+    if (!lista.length && !vacio) return "";
+    var html = "<div class='fila-resumen'><b>" + getText(clave) + "</b> ";
+    if (!lista.length) html += vacio;
+    // Solo iconos; el número se escribe cuando es x4 o x1/4
+    for (var i = 0; i < lista.length; i++) {
+        var extra = lista[i].extra === " x4" || lista[i].extra === " x1/4" ? lista[i].extra.substring(1) : "";
+        html += "<span class='chip icono " + normalizarTipo(lista[i].tipo) + "' title='" + nombreTipo(lista[i].tipo) + "'>" + extra + "</span> ";
+    }
+    return html + "</div>";
 }
 
 function cambiarPestana(nombre) {
@@ -1222,17 +1230,7 @@ window.onload = function() {
         var arriba = document.getElementById("arriba");
         if (!arriba) return;
         var y = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
-        var top = y > DESFASE ? y - DESFASE : 0;
-        arriba.style.top = top + "px";
-        // Marca temporal para comprobar en la consola
-        var marca = document.getElementById("marca-version");
-        if (!marca) {
-            marca = document.createElement("div");
-            marca.id = "marca-version";
-            marca.style.cssText = "position:absolute;right:3px;bottom:0;font-size:9px;color:#AAA";
-            arriba.appendChild(marca);
-        }
-        marca.innerHTML = "v25 " + (DESFASE ? "3DS" : "PC") + " y:" + y;
+        arriba.style.top = (y > DESFASE ? y - DESFASE : 0) + "px";
     }
     window.addEventListener("load", colocar, false);
     window.addEventListener("scroll", colocar, false);
