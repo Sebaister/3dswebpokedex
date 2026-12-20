@@ -1214,20 +1214,25 @@ window.onload = function() {
 };
 
 // ---------- La ficha acompaña al desplazamiento ----------
-// Con position:absolute se coloca en coordenadas de la página, que sí respeta la 3DS.
-// La posición inicial se toma como cero, por si la consola no cuenta desde 0.
+// En la 3DS el navegador toma como referencia la pantalla INFERIOR: pageYOffset
+// indica dónde empieza esa pantalla, 220px más abajo que la superior.
 (function() {
-    var base = null;
-    var anterior = -1;
+    var DESFASE = /Nintendo 3DS/.test(navigator.userAgent) ? 220 : 0;
     function colocar() {
         var arriba = document.getElementById("arriba");
         if (!arriba) return;
         var y = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
-        if (base === null || y < base) base = y;
-        if (y !== anterior) {
-            anterior = y;
-            arriba.style.top = (y - base) + "px";
+        var top = y > DESFASE ? y - DESFASE : 0;
+        arriba.style.top = top + "px";
+        // Marca temporal para comprobar en la consola
+        var marca = document.getElementById("marca-version");
+        if (!marca) {
+            marca = document.createElement("div");
+            marca.id = "marca-version";
+            marca.style.cssText = "position:absolute;right:3px;bottom:0;font-size:9px;color:#AAA";
+            arriba.appendChild(marca);
         }
+        marca.innerHTML = "v25 " + (DESFASE ? "3DS" : "PC") + " y:" + y;
     }
     window.addEventListener("load", colocar, false);
     window.addEventListener("scroll", colocar, false);
