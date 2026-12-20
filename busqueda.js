@@ -1212,3 +1212,24 @@ window.onload = function() {
         }
     }, 2000);
 };
+
+// ---------- La ficha acompaña al desplazamiento ----------
+// Con position:absolute se coloca en coordenadas de la página, que sí respeta la 3DS.
+// La posición inicial se toma como cero, por si la consola no cuenta desde 0.
+(function() {
+    var base = null;
+    var anterior = -1;
+    function colocar() {
+        var arriba = document.getElementById("arriba");
+        if (!arriba) return;
+        var y = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
+        if (base === null || y < base) base = y;
+        if (y !== anterior) {
+            anterior = y;
+            arriba.style.top = (y - base) + "px";
+        }
+    }
+    window.addEventListener("load", colocar, false);
+    window.addEventListener("scroll", colocar, false);
+    setInterval(colocar, 200);   // por si la consola no avisa mientras se desplaza
+})();

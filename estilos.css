@@ -761,7 +761,8 @@ select {
 .barra-top .acciones .button-small { padding-left: 5px; padding-right: 5px; margin-left: 1px; }
 
 /* La ficha del Pokémon queda fija arriba, igual que la barra de abajo */
-body.pagina-ficha:not(.pagina-dex) #arriba { position: fixed; top: 0; left: 0; right: 0; z-index: 900; }
+/* Sin position:fixed: en la 3DS queda pegado a la pantalla de abajo. busqueda.js la mueve. */
+body.pagina-ficha:not(.pagina-dex) #arriba { position: absolute; top: 0; left: 0; right: 0; z-index: 900; }
 #arriba:not(.tema) { background-color: #10131a; }
 body.pagina-ficha:not(.pagina-dex) .barra-top { margin-top: 220px; }
 
