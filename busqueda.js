@@ -16,11 +16,11 @@ function pedirJSON(url, alTerminar, silencioso) {
     function fallo(clave) {
         if (avisado) return;
         avisado = true;
-        if (!silencioso) alert(getText(clave));
         alTerminar(null);
+        if (!silencioso) mostrarMissingno("", clave);
     }
-    // Cache-busting para evitar respuestas obsoletas en la caché de la 3DS
-    xhr.open("GET", url + (url.indexOf("?") < 0 ? "?ts=" + new Date().getTime() : ""), true);
+    // La versión (?v=) de cada archivo permite que la consola lo guarde en caché
+    xhr.open("GET", url, true);
     xhr.onreadystatechange = function() {
         if (xhr.readyState !== 4) return;
         if (xhr.status !== 200) {
@@ -43,7 +43,7 @@ function pedirJSON(url, alTerminar, silencioso) {
 }
 
 function cargarDatos() {
-    pedirJSON("./pokedata.json", function(pokemons) {
+    pedirJSON("pokedata.json?v=5", function(pokemons) {
         if (!pokemons) {
             quitarIndicador();
             return;
@@ -51,7 +51,7 @@ function cargarDatos() {
         pokeData = pokemons;
         inicializarIndices();
 
-        pedirJSON("./types.json", function(tipos) {
+        pedirJSON("types.json?v=5", function(tipos) {
             typesData = tipos || {};
             pedirJSON("datos/terminos.json?v=1", function(datos) {
                 terminos = datos || {};
@@ -156,13 +156,13 @@ function buscarPorInicio(clave, maximo) {
 
 function buscar() {
     if (!pokeData.length) {
-        alert(getText("no_data"));
+        mostrarMissingno("", "no_data");
         return;
     }
     var input = document.getElementById("pokeInput");
     var texto = input.value.replace(/^\s+|\s+$/g, "").toLowerCase();
     if (!texto) {
-        alert(getText("enter_name_number"));
+        mostrarMissingno("", "enter_name_number");
         return;
     }
     var pokemon = buscarPokemon(texto);
@@ -188,6 +188,7 @@ function verPokemon(id) {
 function abrirDesdeHash() {
     var id = parseInt(window.location.hash.replace("#", ""), 10);
     if (id && pokemonPorId(id)) verPokemon(id);
+    else if (!ultimoPokemon) dibujarRecientes(true);
 }
 
 function guardarEnHash(id) {
@@ -204,8 +205,10 @@ var habilidades = null;  // datos/habilidades.json
 
 // Búsqueda sin resultado: ficha de MissingNo.
 var textoNoEncontrado = null;
+var avisoError = null;   // clave del mensaje cuando no es un Pokémon sin encontrar
 
-function mostrarMissingno(texto) {
+function mostrarMissingno(texto, error) {
+    avisoError = error || null;
     ultimoPokemon = null;
     textoNoEncontrado = texto;
     ocultarSugerencias();
@@ -213,16 +216,42 @@ function mostrarMissingno(texto) {
     document.getElementById("logoContainer").style.display = "none";
     document.getElementById("ficha").style.display = "block";
     document.getElementById("abajo").style.display = "none";
+    dibujarRecientes(true);
     document.getElementById("arriba").className = "";
     document.getElementById("pokeImg").src = "sprites/MissingNo.png";
     document.getElementById("pokeName").innerHTML = "??? MissingNo.";
     document.getElementById("pokeGenus").innerHTML = getText("pokemon_not_found");
     document.getElementById("pokeTypes").innerHTML = "";
     var seguro = texto.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    document.getElementById("pokeData").innerHTML = "\"" + seguro + "\"";
-    document.getElementById("resumen").innerHTML = getText("enter_name_number");
+    document.getElementById("pokeData").innerHTML = seguro ? "\"" + seguro + "\"" : "";
+    document.getElementById("resumen").innerHTML = getText(avisoError || "enter_name_number");
     actualizarBotones();
     irArriba();
+}
+
+// Últimos Pokémon abiertos, para volver a ellos sin escribir
+function anotarReciente(clave) {
+    var lista = leerLista("pokeRecientes");
+    var nueva = [clave];
+    for (var i = 0; i < lista.length && nueva.length < 6; i++) {
+        if (lista[i] !== clave) nueva.push(lista[i]);
+    }
+    guardarLista("pokeRecientes", nueva);
+}
+
+function dibujarRecientes(mostrar) {
+    var caja = document.getElementById("recientes");
+    var lista = mostrar ? leerLista("pokeRecientes") : [];
+    var html = "";
+    for (var i = 0; i < lista.length; i++) {
+        var p = pokemonPorId(lista[i]);
+        if (!p) continue;
+        html += "<a href='#" + lista[i] + "' class='tarjeta' onclick='return verPokemon(" + lista[i] + ");'><img src='" +
+                rutaSprite(lista[i]) + "' alt=''>" + p.nombre + "</a> ";
+    }
+    var juego = mostrar ? miJuego() : null;
+    var aviso = juego ? "<div class='tenue'>" + getText("game") + " " + nombreJuego(juego) + "</div>" : "";
+    caja.innerHTML = aviso + (html ? "<div class='titulo-seccion'>" + getText("recent") + "</div>" + html : "");
 }
 
 var verShiny = false;   // se mantiene al pasar de un Pokémon a otro
@@ -255,6 +284,8 @@ function mostrarResultado(pokemon) {
     document.getElementById("logoContainer").style.display = "none";
     document.getElementById("ficha").style.display = "block";
     document.getElementById("abajo").style.display = "block";
+    anotarReciente(claveDe(pokemon));
+    dibujarRecientes(false);
 
     cargarSprite(pokemon);
 
@@ -496,6 +527,7 @@ function cambiarPestana(nombre) {
     pestanaActual = nombre;
     guardarLista("pokeTab", [nombre]);
     actualizarPanel();
+    volverAPestanas();
 }
 
 // Pantalla inferior
@@ -516,7 +548,8 @@ function actualizarPanel() {
 
 function actualizarInfoPokemon() {
     if (!ultimoPokemon) {
-        if (textoNoEncontrado !== null) mostrarMissingno(textoNoEncontrado);
+        dibujarRecientes(pokeData.length > 0);
+        if (textoNoEncontrado !== null) mostrarMissingno(textoNoEncontrado, avisoError);
         return;
     }
     // El nombre de una forma depende del idioma
@@ -812,12 +845,11 @@ function mapaMarcado(region, lugares) {
         if (c) marcas += "<span class='marca' id='marca-" + id + "' style='left:" + c[0] / 10 + "%;top:" + c[1] / 10 +
                          "%;width:" + c[2] / 10 + "%;height:" + c[3] / 10 + "%'></span>";
     }
-    var mapa = mapaDeRegion(region, getText("named_map"));
+    var mapa = mapaDeRegion(region);
     if (!marcas) return mapa;
     var imagen = "<img src='mapas/" + region + ".jpg?v=2' alt='" + region + "'>";
     return "<div class='mapa-marcado' id='mapa-" + region + "'>" + imagen + marcas + "</div>" +
-           "<div class='tenue'>" + getText("tap_place") + "</div>" +
-           mapa.substring(mapa.indexOf("<div class='enlaces-mapa'>"));
+           "<div class='tenue'>" + getText("tap_place") + "</div>";
 }
 
 // Resalta un lugar y sube el mapa a la pantalla de arriba
@@ -906,7 +938,17 @@ function panelZonas(pokemon) {
 
     var elegido = juegoGuardado();
     var noEsta = "";
-    if (!porJuego[elegido]) {
+    var mio = miJuego();
+    // Otra versión del mismo juego también sirve
+    if (mio && !porJuego[elegido]) {
+        for (i = 0; i < mio[5].length; i++) {
+            if (porJuego[mio[5][i]]) { elegido = mio[5][i]; break; }
+        }
+    }
+    if (mio && !mio[5].length) {
+        noEsta = "<div class='note'>" + getText("no_game_data") + " " + nombreJuego(mio) + "</div>";
+        if (!porJuego[elegido]) elegido = juegos[0];
+    } else if (!porJuego[elegido]) {
         if (elegido && zonasComun.v[elegido]) {
             noEsta = "<div class='note'>" + getText("not_in_game") + " " + zonasComun.v[elegido][l] + "</div>";
         }
@@ -1227,7 +1269,7 @@ function autocompletar() {
 window.onload = function() {
     var indicador = document.createElement("div");
     indicador.id = "loadingIndicator";
-    indicador.textContent = "...";
+    indicador.textContent = getText("loading");
     indicador.style.textAlign = "center";
     indicador.style.margin = "20px 0";
     var contenedor = document.getElementById("search-container");
@@ -1245,31 +1287,6 @@ window.onload = function() {
     window.addEventListener("hashchange", abrirDesdeHash);
 
     cargarDatos();
-
-    // Precargar algunos Pokémon populares
-    setTimeout(function() {
-        var populares = [25, 6, 150, 1, 9];
-        for (var i = 0; i < populares.length; i++) {
-            precargarImagen(rutaSprite(populares[i]));
-        }
-    }, 2000);
 };
 
-// ---------- La ficha acompaña al desplazamiento ----------
-// En la 3DS el navegador toma como referencia la pantalla INFERIOR: pageYOffset
-// indica dónde empieza esa pantalla, 220px más abajo que la superior.
-(function() {
-    var DESFASE = /Nintendo 3DS/.test(navigator.userAgent) ? 220 : 0;
-    var anterior = null;
-    function colocar() {
-        var y = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
-        var top = y > DESFASE ? y - DESFASE : 0;
-        var arriba = top !== anterior && document.getElementById("arriba");
-        if (!arriba) return;
-        anterior = top;
-        arriba.style.top = top + "px";
-    }
-    window.addEventListener("load", colocar, false);
-    window.addEventListener("scroll", colocar, false);
-    setInterval(colocar, 200);   // por si la consola no avisa mientras se desplaza
-})();
+seguirPantalla("arriba");

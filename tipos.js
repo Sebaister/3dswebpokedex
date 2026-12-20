@@ -128,7 +128,6 @@ function chipTipo(tipo, extra) {
 // ---------- Mapas ----------
 
 var REGIONES = ["kanto", "johto", "hoenn", "sinnoh", "unova", "kalos", "alola", "galar", "hisui", "paldea"];
-var CON_NOMBRES = ["kanto", "hoenn", "kalos", "alola"];
 
 function nombreRegion(region) {
     var nombre = region.charAt(0).toUpperCase() + region.slice(1).toLowerCase();
@@ -136,14 +135,9 @@ function nombreRegion(region) {
 }
 
 // Mapa de la región
-function mapaDeRegion(region, conNombres) {
+function mapaDeRegion(region) {
     if (REGIONES.indexOf(region) < 0) return "";
-    var html = "<div class='mapa'><img src='mapas/" + region + ".jpg?v=2' alt='" + region + "'></div>" +
-               "<div class='enlaces-mapa'>";
-    if (CON_NOMBRES.indexOf(region) >= 0) {
-        html += "<a href='mapas/" + region + "-n.jpg?v=2' class='evo-link'>" + conNombres + "</a>";
-    }
-    return html + "</div>";
+    return "<div class='mapa'><img src='mapas/" + region + ".jpg?v=2' alt='" + region + "'></div>";
 }
 
 // ---------- Posición de la página ----------
@@ -156,3 +150,85 @@ function irArriba() {
     if (PANTALLA_SUPERIOR) document.body.style.minHeight = (PANTALLA_SUPERIOR + window.innerHeight) + "px";
     window.scrollTo(0, PANTALLA_SUPERIOR);
 }
+
+// La parte de arriba acompaña el desplazamiento (position:fixed no sirve en la 3DS)
+function seguirPantalla(id) {
+    var anterior = null;
+    function colocar() {
+        var y = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
+        if (y === anterior) return;
+        anterior = y;
+        fijarPestanas();
+        var caja = document.getElementById(id);
+        if (caja) caja.style.top = (y > PANTALLA_SUPERIOR ? y - PANTALLA_SUPERIOR : 0) + "px";
+    }
+    window.addEventListener("load", colocar, false);
+    window.addEventListener("scroll", colocar, false);
+    setInterval(colocar, 200);   // por si la consola no avisa mientras se desplaza
+}
+
+// Las pestañas se quedan arriba de la pantalla táctil al bajar (220px = pantalla superior)
+function datosPestanas() {
+    var caja = document.getElementsByClassName("pestanas")[0];
+    if (!caja || !caja.offsetHeight) return null;
+    var y = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
+    var movido = parseInt(caja.style.top, 10) || 0;
+    var natural = caja.getBoundingClientRect().top + y - movido;
+    var falta = Math.round(y + 220 - PANTALLA_SUPERIOR - natural);
+    return { caja: caja, movido: movido, natural: natural, falta: falta > 0 ? falta : 0 };
+}
+
+function fijarPestanas() {
+    var d = datosPestanas();
+    if (d && d.falta !== d.movido) d.caja.style.top = d.falta + "px";
+}
+
+// Al cambiar de pestaña estando abajo, se vuelve al principio de la sección
+function volverAPestanas() {
+    var d = datosPestanas();
+    if (d && d.movido > 0) window.scrollTo(0, Math.round(d.natural) - 220 + PANTALLA_SUPERIOR);
+    fijarPestanas();
+}
+
+// ---------- Juego que se está jugando ----------
+// [clave, nombre, nombre en inglés, generación, región, versiones en zonas/comun.json]
+var JUEGOS = [
+    ["rby", "Rojo/Azul/Amarillo", "Red/Blue/Yellow", 1, "kanto", [1, 2, 3]],
+    ["gsc", "Oro/Plata/Cristal", "Gold/Silver/Crystal", 2, "johto", [4, 5, 6]],
+    ["rse", "Rubí/Zafiro/Esmeralda", "Ruby/Sapphire/Emerald", 3, "hoenn", [7, 8, 9]],
+    ["frlg", "Rojo Fuego/Verde Hoja", "FireRed/LeafGreen", 3, "kanto", [10, 11]],
+    ["dppt", "Diamante/Perla/Platino", "Diamond/Pearl/Platinum", 4, "sinnoh", [12, 13, 14]],
+    ["hgss", "HeartGold/SoulSilver", "HeartGold/SoulSilver", 4, "johto", [15, 16]],
+    ["bw", "Negro/Blanco", "Black/White", 5, "unova", [17, 18]],
+    ["b2w2", "Negro 2/Blanco 2", "Black 2/White 2", 5, "unova", [21, 22]],
+    ["xy", "X / Y", "X / Y", 6, "kalos", [23, 24]],
+    ["oras", "Rubí Omega/Zafiro Alfa", "Omega Ruby/Alpha Sapphire", 6, "hoenn", [25, 26]],
+    ["sm", "Sol/Luna", "Sun/Moon", 7, "alola", [27, 28]],
+    ["usum", "Ultrasol/Ultraluna", "Ultra Sun/Ultra Moon", 7, "alola", [29, 30]],
+    ["lgpe", "Let's Go", "Let's Go", 7, "kanto", [31, 32]],
+    ["swsh", "Espada/Escudo", "Sword/Shield", 8, "galar", [33, 34, 35, 36, 50, 51]],
+    ["bdsp", "Diamante B./Perla R.", "Brilliant D./Shining P.", 8, "sinnoh", []],
+    ["pla", "Leyendas: Arceus", "Legends: Arceus", 8, "hisui", []],
+    ["sv", "Escarlata/Púrpura", "Scarlet/Violet", 9, "paldea", []]
+];
+
+function miJuego() {
+    var clave = leerLista("pokeJuego")[0];
+    for (var i = 0; i < JUEGOS.length; i++) {
+        if (JUEGOS[i][0] === clave) return JUEGOS[i];
+    }
+    return null;
+}
+
+function nombreJuego(juego) {
+    return juego[currentLang === "en" ? 2 : 1];
+}
+
+// Al elegir juego se ajustan la generación y la versión de las zonas
+function elegirMiJuego(clave) {
+    guardarLista("pokeJuego", clave ? [clave] : []);
+    var juego = miJuego();
+    guardarLista("pokeGen", juego ? [juego[3]] : []);
+    guardarLista("pokeGame", juego && juego[5].length ? [juego[5][0]] : []);
+}
+

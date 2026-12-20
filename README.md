@@ -1,6 +1,6 @@
 # 📱 3DS Web Pokédex
 
-**Website / Sitio web:** [sebaister.github.io/3DSTablaTipoPokemon](https://sebaister.github.io/3DSTablaTipoPokemon/)
+**Website / Sitio web:** [sebaister.github.io/3dswebpokedex](https://sebaister.github.io/3dswebpokedex/)
 
 ## 🇪🇸 Español
 
@@ -14,17 +14,23 @@ El objetivo principal de este proyecto es poder consultar información de Pokém
 
 ### 🔍 Características
 
-- Acceso rápido a información clave de cada Pokémon (nombre, tipos, estadísticas base, evoluciones, etc.).
-- Compatible con el navegador web de la Nintendo 3DS.
-- Basada en archivos locales (JSON y sprites en PNG), lo que asegura velocidad y funcionamiento sin depender de servidores externos.
-- Interfaz ligera, simple y sin publicidad.
-- Información completamente en español.
+- Diseñada para las dos pantallas: la información arriba y los botones abajo, en la táctil.
+- Ficha de los 1025 Pokémon: tipos, debilidades, estadísticas, habilidades, evoluciones y zonas de aparición en el mapa.
+- Datos según la generación (Gen 1 a 9), formas regionales, Mega y sprites shiny.
+- Lista por generación o por región, favoritos, equipo, calculadora de tipos, mapas y tablas de tipos.
+- Español latino, español de España e inglés.
+- Eliges el juego que estás jugando y la información se ajusta a su generación y región.
+- Ligera y sin publicidad.
 
 ### ⚙️ Tecnologías usadas
 
-- HTML, CSS y JavaScript puro.
-- Datos obtenidos y adaptados desde la [PokéAPI](https://pokeapi.co/).
-- Sprites organizados y almacenados en una carpeta local llamada `/sprites`.
+- HTML, CSS y JavaScript puro (ES5, compatible con el navegador de la 3DS).
+- Datos adaptados desde la [PokéAPI](https://pokeapi.co/); mapas y nombres de lugares desde [WikiDex](https://www.wikidex.net/).
+- Datos en archivos JSON (`/datos`, `/zonas`) y sprites en `/sprites`.
+
+### 📲 En la consola
+
+Si aparece el error de certificado 032-1820, puedes continuar: la página carga igual.
 
 ### 🕹️ ¿Por qué en la 3DS?
 
@@ -45,7 +51,7 @@ Este proyecto está en desarrollo constante. Aunque fue creado inicialmente para
 ### 💡 Nota personal
 
 No tengo experiencia formal ni conocimientos profundos en desarrollo web. Esta Pokédex fue creada con lo poco que sé
-y con mucho apoyo de herramientas de inteligencia artificial como ChatGPT, que me guiaron paso a paso en el proceso.
+y con mucho apoyo de herramientas de inteligencia artificial como ChatGPT y Claude, que me guiaron paso a paso en el proceso.
 
 
 ### 🙏 Agradecimientos
@@ -66,17 +72,23 @@ The main goal of this project is to easily check Pokémon data while playing on 
 
 ### 🔍 Features
 
-- Fast access to key data of each Pokémon (name, types, base stats, evolutions, etc.).
-- Fully compatible with the Nintendo 3DS web browser.
-- Uses local files (JSON and PNG sprites) to ensure fast loading and offline-friendly use.
-- Lightweight, simple interface with no ads.
-- Entirely in Spanish (by design, for personal use).
+- Designed for both screens: information on top, buttons on the touch screen.
+- Pages for all 1025 Pokémon: types, weaknesses, stats, abilities, evolutions and encounter locations on the map.
+- Data by generation (Gen 1 to 9), regional forms, Mega Evolutions and shiny sprites.
+- List by generation or region, favorites, team, type calculator, maps and type charts.
+- Latin American Spanish, European Spanish and English.
+- Pick the game you are playing and the data follows its generation and region.
+- Lightweight, with no ads.
 
 ### ⚙️ Technologies Used
 
-- Pure HTML, CSS, and JavaScript.
-- Data sourced and adapted from the [PokéAPI](https://pokeapi.co/).
-- Sprites stored locally in a `/sprites` folder.
+- Pure HTML, CSS, and JavaScript (ES5, compatible with the 3DS browser).
+- Data adapted from [PokéAPI](https://pokeapi.co/); maps and place names from [WikiDex](https://www.wikidex.net/).
+- JSON data in `/datos` and `/zonas`, sprites in `/sprites`.
+
+### 📲 On the console
+
+If certificate error 032-1820 shows up, you can continue: the page still loads.
 
 ### 🕹️ Why on the 3DS?
 
@@ -97,7 +109,7 @@ This project is under ongoing development. Although it was made for personal use
 ### 💡 Personal Note
 
 I have little to no formal knowledge of web development. This Pokédex was created with what little I know and with
-a lot of help from AI tools like ChatGPT, which guided me step-by-step through the process.
+a lot of help from AI tools like ChatGPT and Claude, which guided me step-by-step through the process.
 
 
 ### 🙏 Acknowledgments

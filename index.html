@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=320, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="format-detection" content="telephone=no">
-    <link rel="stylesheet" href="estilos.css?v=36">
+    <link rel="stylesheet" href="estilos.css?v=55">
     <script>
     // Sistema de idiomas simple para 3DS
     var translations = {
@@ -32,7 +32,6 @@
             "resistant_to": "Resistente a:",
             "strong_against": "Fuerte contra:",
             "immune_to": "Inmune a:",
-            "language": "English",
             "error_load_data": "Error al cargar los datos",
             "error_connection": "Error de conexión"
         },
@@ -59,7 +58,6 @@
             "resistant_to": "Resistant to:",
             "strong_against": "Strong against:",
             "immune_to": "Immune to:",
-            "language": "Español",
             "error_load_data": "Error loading data",
             "error_connection": "Connection error"
         }
@@ -101,15 +99,17 @@
             <h1 id="mainTitle">Pokédex 3DS</h1>
             <img id="inicio-logo" src="sprites/pokelogo.png" alt="Pokémon">
             <div id="dia"></div>
+            <div id="mi-juego"></div>
         </div>
 
         <!-- Pantalla de abajo: táctil -->
         <div class="menu">
             <a href="busqueda.html" class="button principal" tabindex="1"><img src="iconos/menu-buscar.png" alt=""><span id="btn-search">Buscar Pokémon</span></a>
             <table class="rejilla">
-                <tr><td><a href="pokedex.html#lista" class="button azul" tabindex="2"><img src="iconos/menu-lista.png" alt=""><span id="btn-list">Lista</span></a></td><td><a href="pokedex.html#favoritos" class="button azul" tabindex="3"><img src="iconos/menu-favs.png" alt=""><span id="btn-favs">Favoritos</span></a></td></tr>
-                <tr><td><a href="pokedex.html#equipo" class="button azul" tabindex="4"><img src="iconos/menu-equipo.png" alt=""><span id="btn-team">Mi equipo</span></a></td><td><a href="pokedex.html#calc" class="button azul" tabindex="5"><img src="iconos/menu-calc.png" alt=""><span id="btn-calc">Calculadora</span></a></td></tr>
-                <tr><td><a href="pokedex.html#mapas" class="button azul"><img src="iconos/menu-mapas.png" alt=""><span id="btn-maps">Mapas</span></a></td><td><select id="btn-lang" onchange="changeLang(this.value);"><option value="la">Latino</option><option value="es">España</option><option value="en">English</option></select></td></tr>
+                <tr><td><a href="pokedex.html#lista" class="button azul" tabindex="2"><img src="iconos/menu-lista.png" alt=""><span id="btn-list">Lista</span></a></td><td><a href="pokedex.html#favoritos" class="button azul" tabindex="3"><img src="iconos/menu-favs.png" alt=""><span id="btn-favs">Favoritos</span></a></td><td><a href="pokedex.html#equipo" class="button azul" tabindex="4"><img src="iconos/menu-equipo.png" alt=""><span id="btn-team">Mi equipo</span></a></td></tr>
+            </table>
+            <table class="rejilla">
+                <tr><td><a href="pokedex.html#calc" class="button azul" tabindex="5"><img src="iconos/menu-calc.png" alt=""><span id="btn-calc">Calculadora</span></a></td><td><a href="pokedex.html#mapas" class="button azul" tabindex="6"><img src="iconos/menu-mapas.png" alt=""><span id="btn-maps">Mapas</span></a></td></tr>
             </table>
             <div class="fila-tipos">
                 <span class="menu-titulo" id="charts-title">Tipos</span>
@@ -117,6 +117,7 @@
                 <a href="#gen2" class="button" tabindex="7" id="btn-gen2">Gen 2-5</a>
                 <a href="#gen6" class="button" tabindex="8" id="btn-gen6">Gen 6+</a>
             </div>
+            <div class="fila-idioma"><select id="btn-juego" onchange="elegirMiJuego(this.value); dibujarJuegos();"></select> <select id="btn-lang" onchange="changeLang(this.value);"><option value="la">Latino</option><option value="es">España</option><option value="en">English</option></select></div>
         </div>
     </div>
 
@@ -124,9 +125,9 @@
     <div id="gen1" class="content">
         <div class="gen-arriba">
         <h2 id="gen1-heading">Generación 1</h2>
+        <div id="gen1-details"></div>
         </div>
         <div class="type-menu" id="gen1-types"></div>
-        <div id="gen1-details"></div>
         <div class="button-back">
             <a href="#" class="button" id="back-btn1">Volver</a>
         </div>
@@ -137,9 +138,9 @@
         <div class="gen-arriba">
         <h2 id="gen2-heading">Generaciones 2-5</h2>
         <div class="note" id="gen2-changes"></div>
+        <div id="gen2-details"></div>
         </div>
         <div class="type-menu" id="gen2-types"></div>
-        <div id="gen2-details"></div>
         <div class="button-back">
             <a href="#" class="button" id="back-btn2">Volver</a>
         </div>
@@ -156,17 +157,35 @@
             • Cambios en Planta<br>
             • Nuevas inmunidades
         </div>
+        <div id="gen6-details"></div>
         </div>
         <div class="type-menu" id="gen6-types"></div>
-        <div id="gen6-details"></div>
         <div class="button-back">
             <a href="#" class="button" id="back-btn3">Volver</a>
         </div>
     </div>
 
-    <script src="tipos.js?v=36"></script>
-    <script src="script.js?v=29"></script>
+    <script src="tipos.js?v=55"></script>
+    <script src="script.js?v=55"></script>
     <script>
+        function dibujarJuegos() {
+            if (typeof JUEGOS === "undefined") return;
+            var elegido = miJuego();
+            var en = currentLang === "en";
+            var primera = elegido ? (en ? "All games" : "Todos los juegos") : (en ? "Which game do you play?" : "¿Qué juego estás jugando?");
+            var html = "<option value=''>" + primera + "</option>";
+            for (var i = 0; i < JUEGOS.length; i++) {
+                html += "<option value='" + JUEGOS[i][0] + "'" + (elegido === JUEGOS[i] ? " selected" : "") + ">" +
+                        nombreJuego(JUEGOS[i]) + "</option>";
+            }
+            document.getElementById("btn-juego").innerHTML = html;
+            // La pantalla de arriba explica para qué sirve
+            document.getElementById("mi-juego").innerHTML = elegido ?
+                (en ? "Playing: " : "Jugando: ") + "<b>" + nombreJuego(elegido) + "</b> · " + nombreRegion(elegido[4]) + " · Gen " + elegido[3] :
+                (en ? "&#9660; Pick your game below to see its data" : "&#9660; Elige abajo tu juego y verás sus datos");
+        }
+        window.addEventListener("load", dibujarJuegos, false);
+
         // Pokémon del día: el mismo durante todo el día
         var datosDia = null;
         var idDia = 1;
@@ -198,6 +217,18 @@
             xhr.send();
         }
 
+        // Una tabla abierta reemplaza al menú: su encabezado queda arriba y los tipos abajo
+        function mostrarSeccion() {
+            var abierta = /^#gen[126]$/.test(window.location.hash);
+            document.getElementById('inicio').style.display = abierta ? 'none' : '';
+            // Después de que el navegador salte al ancla
+            setTimeout(irArriba, 50);
+        }
+        window.addEventListener('hashchange', mostrarSeccion, false);
+        window.addEventListener('load', function() {
+            if (/^#gen[126]$/.test(window.location.hash)) mostrarSeccion();
+        }, false);
+
         window.addEventListener('load', function() {
             updatePageTexts(); // Actualizar textos al cargar
             cargarDia();
@@ -220,6 +251,7 @@
             document.getElementById('btn-calc').textContent = getText('calc');
             document.getElementById('charts-title').textContent = getText('charts');
             document.getElementById('btn-lang').value = currentLang;
+            dibujarJuegos();
             document.getElementById('btn-maps').textContent = getText('maps');
             
             // Actualizar títulos de secciones

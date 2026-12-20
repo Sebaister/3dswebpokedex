@@ -1,7 +1,7 @@
 // Lista, favoritos, equipo y calculadora (ES5, compatible con 3DS)
 var textos = {
     "es": {
-        "back": "Volver", "search": "Buscar", "mapas": "Mapas", "named_map": "Mapa con nombres",
+        "back": "Inicio", "search": "Buscar", "mapas": "Mapas", 
         "credit": "Mapas: WikiDex. Pokémon es de Nintendo.", "lista": "Lista", "favoritos": "Favoritos",
         "equipo": "Equipo", "calc": "Calculadora", "all_gens": "Todas las gen.", "region_de": "Región {0}", "all_types": "Todos los tipos",
         "prev": "Anterior", "next": "Siguiente", "none": "No hay resultados.",
@@ -11,11 +11,11 @@ var textos = {
         "analysis": "Debilidades del equipo", "uncovered": "Sin golpe súper eficaz contra:",
         "covered": "¡Tu equipo cubre todos los tipos!", "type1": "Tipo 1", "type2": "Tipo 2 (opcional)",
         "takes": "Al defender", "alola": "Formas de Alola", "galar": "Formas de Galar", "hisui": "Formas de Hisui",
-        "paldea": "Formas de Paldea", "mega": "Mega y primigenias", "otra": "Otras variantes", "hits": "Al atacar (súper eficaz contra):", "normal_dmg": "x1",
+        "paldea": "Formas de Paldea", "mega": "Mega y primigenias", "otra": "Otras variantes", "hits": "Al atacar (súper eficaz contra):",
         "error": "Error al cargar los datos"
     },
     "en": {
-        "back": "Back", "search": "Search", "mapas": "Maps", "named_map": "Map with names",
+        "back": "Home", "search": "Search", "mapas": "Maps", 
         "credit": "Maps: WikiDex. Pokémon belongs to Nintendo.", "lista": "List", "favoritos": "Favorites",
         "equipo": "Team", "calc": "Calculator", "all_gens": "All gens", "region_de": "{0} (region)", "all_types": "All types",
         "prev": "Previous", "next": "Next", "none": "No results.",
@@ -25,7 +25,7 @@ var textos = {
         "analysis": "Team weaknesses", "uncovered": "No super effective hit against:",
         "covered": "Your team covers every type!", "type1": "Type 1", "type2": "Type 2 (optional)",
         "takes": "When defending", "alola": "Alolan forms", "galar": "Galarian forms", "hisui": "Hisuian forms",
-        "paldea": "Paldean forms", "mega": "Mega & Primal", "otra": "Other forms", "hits": "When attacking (super effective against):", "normal_dmg": "x1",
+        "paldea": "Paldean forms", "mega": "Mega & Primal", "otra": "Other forms", "hits": "When attacking (super effective against):",
         "error": "Error loading data"
     }
 };
@@ -66,15 +66,20 @@ function guardarEstado() {
 function leerEstado() {
     var partes = window.location.hash.replace("#", "").split("/");
     if (/^(lista|favoritos|equipo|calc|mapas)$/.test(partes[0])) vista = partes[0];
-    filtro.gen = partes[1] || "";
+    var juego = miJuego();
+    // Sin filtro en la dirección, la lista empieza en la región del juego elegido
+    filtro.gen = partes.length > 1 ? partes[1] : (juego ? "r-" + juego[4] : "");
+    if (juego && REGIONES.indexOf(juego[4]) >= 0) region = juego[4];
     filtro.tipo = partes[2] || "";
     filtro.pagina = parseInt(partes[3], 10) || 0;
 }
 
 function abrirVista(nombre) {
+    pendientes = [];
     if (nombre !== vista) { filtro.tipo = ""; filtro.pagina = 0; }
     vista = nombre;
     dibujar();
+    volverAPestanas();
 }
 
 // Especie (1-1025) o forma (desde 10001)
@@ -174,6 +179,23 @@ function botonesPagina(paginas) {
            (filtro.pagina < paginas - 1 ? "" : " style='visibility:hidden'") + ">" + t("next") + "</a></div>";
 }
 
+var pendientes = [];   // tarjetas que aún no se han dibujado
+var PRIMERAS = 42;
+
+function cargarMas() {
+    var rejilla = document.getElementById("rejilla-lista");
+    if (!pendientes.length || !rejilla) return;
+    var y = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
+    if (document.documentElement.scrollHeight - y - window.innerHeight > 400) return;
+    var tanda = pendientes.splice(0, 30);
+    var html = "";
+    for (var i = 0; i < tanda.length; i++) html += tarjeta(tanda[i]);
+    rejilla.insertAdjacentHTML("beforeend", html);
+}
+
+window.addEventListener("scroll", cargarMas, false);
+setInterval(cargarMas, 300);
+
 function vistaLista() {
     var gens = opcion("", t("all_gens"), filtro.gen);
     for (var g = 1; g <= 9; g++) gens += opcion(g, "Gen " + g, filtro.gen);
@@ -190,9 +212,11 @@ function vistaLista() {
     var paginas = Math.ceil(lista.length / tamano);
     if (filtro.pagina >= paginas || filtro.pagina < 0) filtro.pagina = 0;
 
-    var html = botonesPagina(paginas) + "<div class='rejilla'>";
+    var html = botonesPagina(paginas) + "<div class='rejilla' id='rejilla-lista'>";
     var fin = Math.min(lista.length, (filtro.pagina + 1) * tamano);
-    for (var i = filtro.pagina * tamano; i < fin; i++) html += tarjeta(lista[i]);
+    var inicio = filtro.pagina * tamano;
+    pendientes = lista.slice(Math.min(fin, inicio + PRIMERAS), fin);
+    for (var i = inicio; i < fin && i < inicio + PRIMERAS; i++) html += tarjeta(lista[i]);
     return html + "</div>" + botonesPagina(paginas);
 }
 
@@ -315,7 +339,7 @@ function vistaMapas() {
     var opciones = "";
     for (var i = 0; i < REGIONES.length; i++) opciones += opcion(REGIONES[i], nombreRegion(REGIONES[i]), region);
     document.getElementById("controles").innerHTML = "<select onchange='elegirRegion(this.value);'>" + opciones + "</select>";
-    return mapaDeRegion(region, t("named_map")) + "<p class='note'>" + t("credit") + "</p>";
+    return mapaDeRegion(region) + "<p class='note'>" + t("credit") + "</p>";
 }
 
 // ---------- Pantalla de arriba ----------
@@ -391,9 +415,9 @@ function pedirJSON(url, alTerminar) {
 
 leerEstado();
 dibujar();
-pedirJSON("types.json?v=3", function(tipos) {
+pedirJSON("types.json?v=5", function(tipos) {
     tabla = tipos.gen6;
-    pedirJSON("pokedata.json?v=3", function(datos) {
+    pedirJSON("pokedata.json?v=5", function(datos) {
         pedirJSON("datos/formas.json?v=3", function(variantes) {
             pedirJSON("datos/regiones.json?v=1", function(listas) {
                 regiones = listas || {};
@@ -408,3 +432,4 @@ pedirJSON("types.json?v=3", function(tipos) {
 window.addEventListener("pageshow", function(evento) {
     if (evento.persisted) dibujar();
 });
+seguirPantalla("arriba-dex");

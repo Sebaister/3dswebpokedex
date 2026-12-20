@@ -1,187 +1,39 @@
 /* Optimización de selectores para 3DS */
-body {
-    font-family: sans-serif; /* Reducido a una sola fuente */
-    background-color: #000;
-    color: #FFF;
-    margin: 0 auto; /* Centrar contenido */
-    padding: 2px;
-    font-size: 12px;
-    -webkit-text-size-adjust: none;
-    text-size-adjust: none;
-    max-width: 320px; /* Limitar ancho para 3DS */
-    image-rendering: -webkit-optimize-contrast; /* Mejorar renderizado de imágenes */
-    text-rendering: optimizeSpeed; /* Optimizar velocidad de renderizado de texto */
-}
-
-h1, h2 {
-    text-align: center;
-    margin: 6px 0;
-}
-
-h1 {
-    color: #F00;
-    font-size: 16px;
-}
-
-h2 {
-    color: #FC0;
-    font-size: 14px;
-}
+body { color: #FFF; margin: 0 auto; padding: 2px; font-size: 12px; -webkit-text-size-adjust: none; text-size-adjust: none; max-width: 320px; image-rendering: -webkit-optimize-contrast; text-rendering: optimizeSpeed; }
+h1, h2 { text-align: center; margin: 6px 0; }
+h1 { font-size: 16px; }
+h2 { color: #FC0; font-size: 14px; }
 
 /* Agrupación de estilos comunes */
-.menu, .type-menu, .button-back {
-    text-align: center;
-    margin: 6px 0;
-}
-
-.button-back {
-    margin: 15px 0;
-}
+.menu, .type-menu, .button-back { text-align: center; margin: 6px 0; }
+.button-back { margin: 15px 0; }
 
 /* Optimización de botones */
-.button, .button-small, .table-button {
-    display: inline-block;
-    text-decoration: none;
-    border-radius: 4px;
-}
-
-.button {
-    padding: 6px 8px;
-    background-color: #E00;
-    color: white;
-    font-size: 12px;
-    margin: 2px;
-    min-width: 80px;
-}
-
-.button-small {
-    font-size: 0.8em;
-    padding: 5px 10px;
-    background-color: #ff5252;
-    color: white;
-    border-radius: 5px;
-}
+.button, .button-small, .table-button { display: inline-block; text-decoration: none; border-radius: 4px; }
+.button { padding: 6px 8px; background-color: #E00; color: white; font-size: 12px; margin: 2px; min-width: 80px; }
+.button-small { font-size: 0.8em; padding: 5px 10px; background-color: #ff5252; color: white; }
 
 /* Selector de idioma */
-.lang-switch {
-    text-align: center;
-    margin: 5px 0;
-}
-
-.lang-switch .button-small {
-    background-color: #3366cc;
-    padding: 4px 8px;
-    font-size: 11px;
-}
-
-.table-button {
-    background-color: #f0f0f0;
-    padding: 3px 6px;
-    text-decoration: none;
-    color: #333;
-    margin: 2px 0;
-    font-size: 10px;
-}
+.table-button { background-color: #f0f0f0; padding: 3px 6px; text-decoration: none; color: #333; margin: 2px 0; font-size: 10px; }
 
 /* Estilos para los tipos */
-.type-btn, .type-tag {
-    display: inline-block;
-    padding: 5px 8px;
-    margin: 3px;
-    border-radius: 15px;
-    color: white;
-    text-align: center;
-    font-weight: bold;
-    min-width: 80px;
-    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
-    -webkit-box-sizing: border-box;
-    box-sizing: border-box;
-    height: auto;
-    line-height: 1.2;
-    overflow: visible;
-    white-space: nowrap;
-    border: none;
-}
+.type-btn, .type-tag { display: inline-block; padding: 5px 8px; margin: 3px; border-radius: 15px; color: white; text-align: center; font-weight: bold; min-width: 80px; text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5); -webkit-box-sizing: border-box; box-sizing: border-box; height: auto; line-height: 1.2; overflow: visible; white-space: nowrap; border: none; }
 
 /* Estilos para las secciones de interacciones */
-.type-section {
-    margin: 2px 0;
-    text-align: center;
-}
-
-.type-section strong {
-    display: block;
-    margin: 2px 0;
-    text-align: center;
-    font-size: 14px;
-}
-
-.type-list {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-    gap: 2px;
-    margin: 2px 0;
-}
+.type-section { margin: 2px 0; text-align: center; }
+.type-section strong { display: block; margin: 2px 0; text-align: center; font-size: 14px; }
+.type-list { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px; margin: 2px 0; }
 
 /* Centrar el encabezado de interacciones */
-.type-header {
-    text-align: center;
-    font-weight: bold;
-    margin: 6px 0;
-    font-size: 14px;
-    padding: 3px;
-    border-radius: 4px;
-}
-
-/* Ajustes para los multiplicadores */
-.type-tag .multiplier {
-    font-size: 10px;
-    display: block;
-    line-height: 10px;
-    margin-top: 2px;
-}
-
-/* Ajustes específicos para los tipos en las interacciones */
-#typeDetails .type-tag {
-    width: auto;
-    min-width: 80px;
-    height: auto;
-    margin: 3px;
-    padding: 5px 8px;
-    font-size: 11px;
-}
+.type-header { text-align: center; font-weight: bold; margin: 6px 0; font-size: 14px; padding: 3px; border-radius: 4px; }
 
 /* Asegurar que todos los tipos tengan el mismo tamaño */
-#gen1-types .type-btn, 
-#gen2-types .type-btn, 
-#gen6-types .type-btn {
-    width: 80px;
-    height: 25px;
-    line-height: 15px;
-    padding: 5px 10px;
-    margin: 5px;
-    box-sizing: border-box;
-}
-
-.content {
-    display: none;
-}
-
-.content:target {
-    display: block;
-}
+#gen1-types .type-btn, #gen2-types .type-btn, #gen6-types .type-btn { height: 25px; line-height: 15px; box-sizing: border-box; }
+.content { display: none; }
+.content:target { display: block; }
 
 /* Detalles de tipos */
-.type-detail {
-    border: 1px solid #444;
-    border-radius: 6px;
-    margin: 3px 0;
-    padding: 3px;
-    background-color: #222;
-    display: none;
-}
+.type-detail { margin: 3px 0; padding: 3px; display: none; }
 
 /* Colores de tipos */
 .normal { background-color: #A8A878; }
@@ -210,291 +62,64 @@ h2 {
 .immune { background-color: #999; }
 
 /* Estilos de búsqueda y resultados */
-#search-container {
-    padding: 2px 0;
-    text-align: center;
-    position: fixed !important;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background-color: #000;
-    border-top: 1px solid #444;
-    height: auto;
-    min-height: 40px;
-    z-index: 1000;
-}
-
-#search-container h1 {
-    margin: 0;
-    font-size: 14px;
-    line-height: 1;
-    color: #F00;
-    text-shadow: 1px 1px 1px #000;
-}
-
-#resultado {
-    padding: 6px;
-    margin-bottom: 65px;
-    text-align: center;
-}
-
-#pokeContainer {
-    margin-bottom: 5px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-
-.nav-container {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0;
-}
-
-.nav-arrow {
-    width: 100%;
-    height: 100%;
-    max-width: 24px;
-    max-height: 24px;
-    object-fit: contain;
-    cursor: pointer;
-    margin: 0 5px;
-}
-
-.nav-button {
-    background: none;
-    border: none;
-    padding: 0;
-    cursor: pointer;
-    outline: none;
-    width: 30px;
-    height: 30px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.nav-button:focus {
-    outline: 2px solid #F00;
-    border-radius: 5px;
-}
-
-.nav-button:active {
-    -webkit-transform: scale(0.95);
-    transform: scale(0.95);
-}
-
-#search-container form {
-    display: inline-block;
-    margin: 0;
-    vertical-align: middle;
-    position: relative; /* ancla las sugerencias al formulario */
-}
-
-#pokeImg {
-    width: 160px;
-    height: auto;
-    margin-bottom: 0;
-}
-
-#pokeName {
-    margin-top: 0;
-    font-weight: bold;
-    font-size: 16px;
-    color: #FFF;
-}
-
-#pokeInfo {
-    background: #222;
-    padding: 6px;
-    margin-top: 10px;
-    color: white;
-    border: 1px solid #444;
-    text-align: left;
-    margin: 10px auto;
-}
-
-input[type="text"] {
-    font-size: 11px;
-    padding: 2px;
-    width: 70px;
-    height: 18px;
-    margin: 0 3px;
-    border: 1px solid #666;
-    border-radius: 3px;
-    text-align: center;
-    vertical-align: middle;
-}
-
-input[type="submit"] {
-    font-size: 11px;
-    padding: 2px;
-    width: 60px;
-    height: 22px;
-    margin: 0 3px;
-    background-color: #E00;
-    color: white;
-    border: 1px solid #900;
-    border-radius: 3px;
-    cursor: pointer;
-    vertical-align: middle;
-}
-
-button {
-    font-size: 10px;
-    padding: 1px;
-    width: 60px;
-    margin: 1px;
-    height: 16px;
-}
-
-.note {
-    font-size: 10px;
-    margin: 6px 0;
-    padding: 0 4px;
-    text-align: left;
-    color: #CCC;
-}
-
-/* Estilos específicos para busqueda.html */
-.button-back-small {
-    position: absolute;
-    top: 10px;
-    left: 10px;
-}
+#search-container { text-align: center; height: auto; }
+#search-container h1 { margin: 0; font-size: 14px; line-height: 1; color: #F00; text-shadow: 1px 1px 1px #000; }
+#resultado { padding: 6px; margin-bottom: 65px; text-align: center; }
+.nav-container { display: flex; align-items: center; justify-content: center; margin: 0; }
+.nav-arrow { width: 100%; height: 100%; max-width: 24px; max-height: 24px; object-fit: contain; cursor: pointer; margin: 0 5px; }
+.nav-button { background: none; border: none; padding: 0; cursor: pointer; outline: none; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; }
+.nav-button:focus { outline: 2px solid #F00; border-radius: 5px; }
+.nav-button:active { -webkit-transform: scale(0.95); transform: scale(0.95); }
+#search-container form { display: inline-block; margin: 0; position: relative; }
+#pokeImg { width: 160px; height: auto; margin-bottom: 0; }
+#pokeName { margin-top: 0; font-weight: bold; font-size: 16px; color: #FFF; }
+input[type="text"] { font-size: 11px; padding: 2px; width: 70px; margin: 0 3px; text-align: center; }
+input[type="submit"] { font-size: 11px; padding: 2px; width: 60px; margin: 0 3px; color: white; border: 1px solid #900; cursor: pointer; }
+button { font-size: 10px; padding: 1px; width: 60px; margin: 1px; }
+.note { font-size: 10px; margin: 6px 0; padding: 0 4px; text-align: left; color: #CCC; }
 
 /* Estilos para autocompletar */
-.sugerencias-container {
-    position: absolute;
-    background-color: white;
-    border: 1px solid #ccc;
-    max-width: 200px;
-    z-index: 1001;
-    display: none;
-    bottom: 100%;
-    left: 50%;
-    -webkit-transform: translateX(-50%);
-    transform: translateX(-50%);
-    margin-bottom: 5px;
-    color: #000;
-}
-
-.sugerencia-item {
-    padding: 5px 10px;
-    cursor: pointer;
-}
-
-.sugerencia-item:hover {
-    background-color: #f0f0f0;
-}
-
-.sugerencia-item.selected {
-    background-color: #e0e0e0;
-}
+.sugerencias-container { position: absolute; background-color: white; border: 1px solid #ccc; max-width: 200px; z-index: 1001; display: none; bottom: 100%; left: 50%; -webkit-transform: translateX(-50%); transform: translateX(-50%); margin-bottom: 5px; color: #000; }
+.sugerencia-item { padding: 5px 10px; cursor: pointer; }
+.sugerencia-item:hover { background-color: #f0f0f0; }
+.sugerencia-item.selected { background-color: #e0e0e0; }
 
 /* Estadísticas con barras (tabla: funciona en cualquier 3DS) */
-.stats {
-    width: 100%;
-    border-collapse: collapse;
-}
-
-.stats td {
-    padding: 1px 2px;
-    white-space: nowrap;
-}
-
-.stats .valor {
-    width: 26px;
-    text-align: right;
-}
-
-.stats .celda-barra {
-    width: 100%;
-}
-
-.barra {
-    height: 8px;
-    border-radius: 2px;
-}
-
-.evo {
-    margin: 4px 0;
-}
-
-.evo-link {
-    display: inline-block;
-    padding: 4px 8px;
-    margin: 2px 0;
-    background-color: #3366cc;
-    color: #FFF;
-    border-radius: 4px;
-    text-decoration: none;
-    font-weight: bold;
-}
+.stats { width: 100%; border-collapse: collapse; }
+.stats td { padding: 1px 2px; white-space: nowrap; }
+.stats .valor { width: 26px; text-align: right; }
+.stats .celda-barra { width: 100%; }
+.barra { height: 8px; }
+.evo { margin: 4px 0; }
+.evo-link { display: inline-block; padding: 4px 8px; margin: 2px 0; background-color: #3366cc; color: #FFF; text-decoration: none; font-weight: bold; }
 
 /* ---------- Ficha en dos pantallas ---------- */
 .pagina-ficha { padding: 0 2px; margin: 0 auto; }
-
-/* Pantalla superior de la 3DS */
-#arriba { height: 220px; overflow: hidden; }
-
-.barra-top { text-align: left; height: 24px; line-height: 22px; white-space: nowrap; }
-.barra-top .button-small { padding: 3px 6px; font-size: 11px; }
+.barra-top { text-align: left; }
+.barra-top .button-small { font-size: 11px; }
 .barra-top .acciones { float: right; }
 .button-small.azul { background-color: #36c; }
 .button-small.gris { background-color: #555; }
 .button-small.activo { background-color: #c80; }
-
 #logoContainer { text-align: center; padding-top: 30px; }
 #logoContainer img { max-width: 80%; height: auto; }
-
 .cabecera { width: 100%; border-collapse: collapse; text-align: left; }
 .cabecera td { vertical-align: middle; padding: 0; }
 .celda-sprite { width: 112px; text-align: center; }
-.pagina-ficha #pokeImg { width: 110px; height: auto; }
+.pagina-ficha #pokeImg { height: auto; }
 .pagina-ficha #pokeName { font-size: 16px; }
-#pokeGenus { color: #AAA; font-size: 11px; margin-bottom: 3px; }
-#pokeData { font-size: 11px; margin-top: 3px; line-height: 1.4; }
-
-.chip {
-    display: inline-block;
-    padding: 2px 6px;
-    margin: 1px 0;
-    border-radius: 8px;
-    font-size: 11px;
-    font-weight: bold;
-    color: #FFF;
-    text-shadow: 1px 1px 1px #000;
-    white-space: nowrap;
-}
-
-#resumen { text-align: center; margin-top: 4px; line-height: 1.6; }
-
-/* Pantalla inferior de la 3DS */
-#abajo { padding-bottom: 50px; }
+#pokeGenus { font-size: 11px; margin-bottom: 3px; }
+#pokeData { font-size: 11px; margin-top: 3px; }
+.chip { display: inline-block; padding: 2px 6px; margin: 1px 0; border-radius: 8px; font-size: 11px; font-weight: bold; color: #FFF; text-shadow: 1px 1px 1px #000; white-space: nowrap; }
+#resumen { text-align: center; }
 .pestanas { white-space: nowrap; text-align: center; }
-.pestanas button {
-    width: 16.66%;
-    overflow: hidden;
-    padding: 0;
-    height: 28px;
-    margin: 0;
-    font-size: 10px;
-    font-weight: bold;
-    color: #CCC;
-    background: #222;
-    border: 1px solid #444;
-}
-.pestanas button.activo { background: #E00; color: #FFF; }
-#panel { background: #222; border: 1px solid #444; padding: 6px; text-align: left; line-height: 1.4; }
+.pestanas button { width: 16.66%; overflow: hidden; padding: 0; margin: 0; font-size: 10px; font-weight: bold; color: #CCC; background: #222; }
+.pestanas button.activo { background: #E00; }
+#panel { background: #222; padding: 6px; text-align: left; line-height: 1.4; }
 #panel .type-section, #panel .type-header { text-align: center; }
-
 .datos { width: 100%; border-collapse: collapse; }
 .datos td, .datos th { padding: 2px; border-bottom: 1px solid #333; text-align: left; vertical-align: top; }
-.titulo-seccion { color: #FC0; font-weight: bold; margin: 8px 0 3px; }
-
-#search-container { padding: 4px 0; }
+.titulo-seccion { font-weight: bold; margin: 8px 0 3px; }
 
 /* Línea evolutiva */
 .familia { margin: 3px 0; }
@@ -504,23 +129,9 @@ button {
 
 /* ---------- Lista, equipo y calculadora ---------- */
 .pagina-dex { text-align: center; }
-.pagina-dex .pestanas button { font-size: 10px; }
 .pagina-dex select { font-size: 12px; margin: 4px 2px; max-width: 140px; }
 .rejilla { text-align: center; }
-.tarjeta {
-    display: inline-block;
-    vertical-align: top;
-    width: 72px;
-    height: 82px;
-    margin: 2px;
-    overflow: hidden;
-    background: #222;
-    border: 1px solid #444;
-    border-radius: 4px;
-    color: #FFF;
-    text-decoration: none;
-    font-size: 10px;
-}
+.tarjeta { display: inline-block; vertical-align: top; width: 72px; margin: 2px; overflow: hidden; background: #222; border: 1px solid #444; color: #FFF; text-decoration: none; font-size: 10px; }
 .tarjeta img { width: 56px; height: 56px; display: block; margin: 0 auto; }
 .paginas { margin: 8px 0; }
 .paginas .button-small { margin: 0 6px; }
@@ -529,25 +140,14 @@ button {
 .mal { background: #611; }
 .bien { background: #151; }
 
-.pagina-dex .pestanas button { width: 25%; }
-
 /* Menú principal */
 .menu .principal { display: block; margin: 4px 20px 8px; padding: 10px; font-size: 15px; font-weight: bold; }
 .menu .button.azul { background-color: #36c; min-width: 66px; }
-.menu-titulo { color: #FC0; font-weight: bold; margin: 8px 0 2px; }
+.menu-titulo { font-weight: bold; margin: 8px 0 2px; }
 #pista { color: #AAA; margin: 6px; }
 
 /* Formas */
-.forma {
-    display: block;
-    margin: 3px 0;
-    color: #FFF;
-    text-decoration: none;
-    border: 1px solid #444;
-    border-radius: 4px;
-    background: #111;
-    white-space: nowrap;
-}
+.forma { display: block; margin: 3px 0; color: #FFF; text-decoration: none; border: 1px solid #444; background: #111; white-space: nowrap; }
 .forma img { width: 64px; height: 64px; vertical-align: middle; }
 .forma span { display: inline-block; vertical-align: middle; white-space: normal; width: 210px; }
 .forma.actual { border: 2px solid #FC0; }
@@ -555,113 +155,45 @@ button {
 /* Zonas */
 #panel .nivel { text-align: right; white-space: nowrap; }
 
-/* ---------- Estilo moderno ----------
-   Cada degradado lleva antes un color liso por si la consola no lo soporta. */
+/* ---------- Estilo moderno ---------- Cada degradado lleva antes un color liso por si la consola no lo soporta. */
 body { background-color: #10131a; font-family: Arial, sans-serif; }
-
-h1 {
-    color: #FFF;
-    background-color: #c8102e;
-    background-image: -webkit-linear-gradient(top, #e8283f, #a50d24);
-    padding: 7px 0;
-    border-radius: 0 0 12px 12px;
-    text-shadow: 0 1px 2px #000;
-}
-
+h1 { color: #FFF; background-color: #c8102e; background-image: -webkit-linear-gradient(top, #e8283f, #a50d24); padding: 7px 0; border-radius: 0 0 12px 12px; text-shadow: 0 1px 2px #000; }
 .button, .button-small, .evo-link, input[type="submit"], .button, .button-small { border-radius: 14px; }
 .button:active, .button-small:active, .tarjeta:active, .forma:active { opacity: 0.7; }
 .menu .principal { border-radius: 24px; }
-
-.type-btn, .type-tag, .chip {
-    background-image: -webkit-linear-gradient(top, rgba(255,255,255,0.25), rgba(0,0,0,0.08));
-}
+.type-btn, .type-tag, .chip { background-image: -webkit-linear-gradient(top, rgba(255,255,255,0.25), rgba(0,0,0,0.08)); }
 
 /* Parte superior de la ficha, teñida con el tipo */
-#arriba.tema {
-    background-image: -webkit-linear-gradient(top, rgba(16,19,26,0.45), #10131a 88%);
-    border-radius: 10px;
-}
-.barra-top { margin-bottom: 3px; height: 26px; padding-top: 2px; }
+#arriba.tema { background-image: -webkit-linear-gradient(top, rgba(16,19,26,0.45), #10131a 88%); border-radius: 10px; }
 .celda-sprite img { background-color: rgba(255,255,255,0.10); border-radius: 55px; }
 .pagina-ficha #pokeName { text-shadow: 0 1px 2px #000; }
 #pokeGenus { color: #DDD; }
-#resumen { background-color: rgba(0,0,0,0.35); border-radius: 10px; padding: 3px; }
+#resumen { background-color: rgba(0,0,0,0.35); border-radius: 10px; }
 #resumen:empty { display: none; }
 
 /* Pestañas */
-.pestanas button, .pagina-dex .pestanas button {
-    background-color: #1c2130;
-    border: none;
-    border-bottom: 3px solid #1c2130;
-    border-radius: 8px 8px 0 0;
-}
+.pestanas button, .pagina-dex .pestanas button { background-color: #1c2130; border: none; border-bottom: 3px solid #1c2130; border-radius: 8px 8px 0 0; }
 .pestanas button.activo { background-color: #262d40; border-bottom-color: #ff3b50; color: #FFF; }
-
-#panel, .type-detail, #pokeInfo {
-    background-color: #1a1f2c;
-    border: 1px solid #2c3448;
-    border-radius: 0 0 10px 10px;
-}
+#panel, .type-detail { background-color: #1a1f2c; border: 1px solid #2c3448; border-radius: 0 0 10px 10px; }
 .datos td, .datos th { border-bottom-color: #2c3448; }
 .titulo-seccion, .menu-titulo { color: #ffcb05; letter-spacing: 0.5px; }
 .barra { border-radius: 4px; }
-
-.tarjeta, .forma {
-    background-color: #1a1f2c;
-    background-image: -webkit-linear-gradient(top, #262d40, #161a25);
-    border-color: #2c3448;
-    border-radius: 10px;
-    -webkit-box-shadow: 0 2px 4px rgba(0,0,0,0.5);
-    box-shadow: 0 2px 4px rgba(0,0,0,0.5);
-}
+.tarjeta, .forma { background-color: #1a1f2c; background-image: -webkit-linear-gradient(top, #262d40, #161a25); border-color: #2c3448; border-radius: 10px; -webkit-box-shadow: 0 2px 4px rgba(0,0,0,0.5); box-shadow: 0 2px 4px rgba(0,0,0,0.5); }
 
 /* Barra de búsqueda */
-#search-container { background-color: #c8102e; background-image: -webkit-linear-gradient(top, #d81b34, #8f0b1f); border-top: 2px solid #10131a; }
-input[type="text"] { border-radius: 11px; border: none; height: 20px; font-weight: bold; }
+#search-container { background-color: #c8102e; background-image: -webkit-linear-gradient(top, #d81b34, #8f0b1f); }
+input[type="text"] { border-radius: 11px; border: none; font-weight: bold; }
 input[type="submit"] { background-color: #1c2130; border-color: #000; border-radius: 11px; }
 .nav-arrow { background-color: #FFF; border-radius: 12px; padding: 2px; -webkit-box-sizing: border-box; box-sizing: border-box; }
-
-select {
-    background-color: #1c2130;
-    color: #FFF;
-    border: 1px solid #3a4460;
-    border-radius: 6px;
-    padding: 2px;
-}
+select { background-color: #1c2130; color: #FFF; border: 1px solid #3a4460; border-radius: 6px; padding: 2px; }
 
 /* La ficha completa debe caber en los 220px de la pantalla superior */
-.barra-top { height: 24px; margin-bottom: 0; padding-top: 1px; }
-#resumen { margin-top: 1px; padding: 1px 3px; line-height: 1.5; }
+.barra-top { margin-bottom: 0; }
+#resumen { padding: 1px 3px; }
 .tarjeta { height: 94px; }
 
 /* ---------- Icono delante de cada tipo ---------- */
-.chip.normal:before, .type-btn.normal:before, .type-tag.normal:before, .type-header.normal:before,
-.chip.fuego:before, .type-btn.fuego:before, .type-tag.fuego:before, .type-header.fuego:before,
-.chip.agua:before, .type-btn.agua:before, .type-tag.agua:before, .type-header.agua:before,
-.chip.planta:before, .type-btn.planta:before, .type-tag.planta:before, .type-header.planta:before,
-.chip.electrico:before, .type-btn.electrico:before, .type-tag.electrico:before, .type-header.electrico:before,
-.chip.hielo:before, .type-btn.hielo:before, .type-tag.hielo:before, .type-header.hielo:before,
-.chip.lucha:before, .type-btn.lucha:before, .type-tag.lucha:before, .type-header.lucha:before,
-.chip.veneno:before, .type-btn.veneno:before, .type-tag.veneno:before, .type-header.veneno:before,
-.chip.tierra:before, .type-btn.tierra:before, .type-tag.tierra:before, .type-header.tierra:before,
-.chip.volador:before, .type-btn.volador:before, .type-tag.volador:before, .type-header.volador:before,
-.chip.psiquico:before, .type-btn.psiquico:before, .type-tag.psiquico:before, .type-header.psiquico:before,
-.chip.bicho:before, .type-btn.bicho:before, .type-tag.bicho:before, .type-header.bicho:before,
-.chip.roca:before, .type-btn.roca:before, .type-tag.roca:before, .type-header.roca:before,
-.chip.fantasma:before, .type-btn.fantasma:before, .type-tag.fantasma:before, .type-header.fantasma:before,
-.chip.dragon:before, .type-btn.dragon:before, .type-tag.dragon:before, .type-header.dragon:before,
-.chip.siniestro:before, .type-btn.siniestro:before, .type-tag.siniestro:before, .type-header.siniestro:before,
-.chip.acero:before, .type-btn.acero:before, .type-tag.acero:before, .type-header.acero:before,
-.chip.hada:before, .type-btn.hada:before, .type-tag.hada:before, .type-header.hada:before {
-    content: "";
-    display: inline-block;
-    width: 14px;
-    height: 14px;
-    margin-right: 3px;
-    vertical-align: -3px;
-    -webkit-background-size: 14px 14px;
-    background-size: 14px 14px;
-}
+.chip.normal:before, .type-btn.normal:before, .type-tag.normal:before, .type-header.normal:before, .chip.fuego:before, .type-btn.fuego:before, .type-tag.fuego:before, .type-header.fuego:before, .chip.agua:before, .type-btn.agua:before, .type-tag.agua:before, .type-header.agua:before, .chip.planta:before, .type-btn.planta:before, .type-tag.planta:before, .type-header.planta:before, .chip.electrico:before, .type-btn.electrico:before, .type-tag.electrico:before, .type-header.electrico:before, .chip.hielo:before, .type-btn.hielo:before, .type-tag.hielo:before, .type-header.hielo:before, .chip.lucha:before, .type-btn.lucha:before, .type-tag.lucha:before, .type-header.lucha:before, .chip.veneno:before, .type-btn.veneno:before, .type-tag.veneno:before, .type-header.veneno:before, .chip.tierra:before, .type-btn.tierra:before, .type-tag.tierra:before, .type-header.tierra:before, .chip.volador:before, .type-btn.volador:before, .type-tag.volador:before, .type-header.volador:before, .chip.psiquico:before, .type-btn.psiquico:before, .type-tag.psiquico:before, .type-header.psiquico:before, .chip.bicho:before, .type-btn.bicho:before, .type-tag.bicho:before, .type-header.bicho:before, .chip.roca:before, .type-btn.roca:before, .type-tag.roca:before, .type-header.roca:before, .chip.fantasma:before, .type-btn.fantasma:before, .type-tag.fantasma:before, .type-header.fantasma:before, .chip.dragon:before, .type-btn.dragon:before, .type-tag.dragon:before, .type-header.dragon:before, .chip.siniestro:before, .type-btn.siniestro:before, .type-tag.siniestro:before, .type-header.siniestro:before, .chip.acero:before, .type-btn.acero:before, .type-tag.acero:before, .type-header.acero:before, .chip.hada:before, .type-btn.hada:before, .type-tag.hada:before, .type-header.hada:before { content: ""; display: inline-block; width: 14px; height: 14px; margin-right: 3px; vertical-align: -3px; -webkit-background-size: 14px 14px; background-size: 14px 14px; }
 .chip.normal:before, .type-btn.normal:before, .type-tag.normal:before, .type-header.normal:before { background-image: url(iconos/normal.png); }
 .chip.fuego:before, .type-btn.fuego:before, .type-tag.fuego:before, .type-header.fuego:before { background-image: url(iconos/fuego.png); }
 .chip.agua:before, .type-btn.agua:before, .type-tag.agua:before, .type-header.agua:before { background-image: url(iconos/agua.png); }
@@ -681,14 +213,12 @@ select {
 .chip.acero:before, .type-btn.acero:before, .type-tag.acero:before, .type-header.acero:before { background-image: url(iconos/acero.png); }
 .chip.hada:before, .type-btn.hada:before, .type-tag.hada:before, .type-header.hada:before { background-image: url(iconos/hada.png); }
 #gen1-types .type-btn, #gen2-types .type-btn, #gen6-types .type-btn { width: 92px; padding: 5px 2px; margin: 4px; }
-
 .pagina-dex .pestanas button { width: 20%; font-size: 9px; }
-.barra-top select { font-size: 11px; height: 21px; vertical-align: middle; }
+.barra-top select { font-size: 11px; }
 #selector-gen { text-align: center; background-color: #1a1f2c; font-size: 11px; }
 #selector-gen select { font-size: 11px; }
 .mapa { display: block; text-align: center; margin: 4px 0; }
 .mapa img { width: 100%; height: auto; border-radius: 6px; }
-.enlaces-mapa { text-align: center; margin-bottom: 6px; }
 
 /* Debilidades compactas: la ficha debe caber en 220px */
 #resumen { line-height: 1.4; margin-top: 0; }
@@ -698,35 +228,32 @@ select {
 #pokeData { line-height: 1.3; }
 
 /* Barra de búsqueda: fija al fondo y lo más baja posible */
-#search-container { position: fixed !important; bottom: 0; left: 0; right: 0; z-index: 1000; margin: 0; padding: 2px 0; min-height: 0; }
-#search-container .nav-container { display: block; white-space: nowrap; line-height: 22px; }
-#search-container .nav-button { display: inline-block; width: 30px; height: 22px; margin: 0; vertical-align: middle; }
-#search-container .nav-arrow { width: 20px; height: 20px; margin: 0; vertical-align: top; }
+#search-container { position: fixed !important; bottom: 0; left: 0; right: 0; z-index: 1000; margin: 0; }
+#search-container .nav-container { display: block; white-space: nowrap; }
+#search-container .nav-button { display: inline-block; width: 30px; height: 22px; margin: 0; }
+#search-container .nav-arrow { vertical-align: top; }
 #search-container input[type="text"] { height: 18px; margin-top: 0; margin-bottom: 0; }
 #search-container input[type="submit"] { height: 20px; padding: 0 2px; margin-top: 0; margin-bottom: 0; }
-#abajo { padding-bottom: 32px; }
 
 /* ---------- Inicio en dos pantallas ---------- */
 #inicio-arriba { height: 220px; overflow: hidden; text-align: center; }
 #inicio-arriba h1 { margin: 0 0 6px; }
-#inicio-logo { height: 58px; width: auto; }
+#inicio-logo { width: auto; }
 #dia a { display: block; margin: 6px 12px 0; padding: 4px; color: #FFF; text-decoration: none; background-color: #1a1f2c; border: 1px solid #2c3448; border-radius: 12px; }
 #dia table { margin: 0 auto; border-collapse: collapse; text-align: left; }
 #dia td { padding: 0 6px; vertical-align: middle; line-height: 1.5; }
-#dia img { width: 96px; height: 96px; }
 #dia .dia-titulo { color: #ffcb05; font-size: 11px; }
-#inicio .menu { margin: 0; padding: 4px 6px; }
+#inicio .menu { margin: 0; }
 #inicio .menu img { width: 16px; height: 16px; vertical-align: -3px; margin-right: 6px; }
-#inicio .menu .principal { margin: 0 2px 4px; padding: 10px; }
+#inicio .menu .principal { padding: 10px; }
 .rejilla { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .rejilla td { padding: 2px; text-align: center; }
-.rejilla .button, .rejilla select { display: block; width: 100%; margin: 0; height: 34px; -webkit-box-sizing: border-box; box-sizing: border-box; }
-.rejilla .button { line-height: 22px; min-width: 0; }
+.rejilla .button, .rejilla select { display: block; width: 100%; margin: 0; }
+.rejilla .button { min-width: 0; }
 .rejilla select { border-radius: 14px; font-size: 12px; font-weight: bold; text-align: center; }
 .fila-tipos { white-space: nowrap; margin-top: 4px; }
 .fila-tipos .menu-titulo { margin: 0 2px 0 0; font-size: 11px; }
-#inicio .fila-tipos .button { min-width: 0; width: 70px; padding: 7px 0; margin: 0 2px; }
-.gen-arriba { min-height: 220px; }
+#inicio .fila-tipos .button { min-width: 0; padding: 7px 0; margin: 0 2px; }
 
 /* ---------- Arriba se mira, abajo se toca ---------- */
 #arriba, #arriba-dex { height: 220px; overflow: hidden; -webkit-box-sizing: border-box; box-sizing: border-box; }
@@ -737,17 +264,17 @@ select {
 .tenue { color: #AAA; }
 .mini { width: 72px; height: 72px; }
 .mapa-arriba { max-width: 100%; max-height: 160px; }
-.vista-mapas .mapa { display: none; }
+
 /* Botones más grandes para el lápiz táctil */
 .barra-top { height: 30px; line-height: 30px; white-space: nowrap; }
 .barra-top .button-small { padding: 6px 7px; }
 .barra-top select { height: 26px; }
 #controles select { height: 28px; }
-.paginas .button-small, .enlaces-mapa .evo-link { display: inline-block; padding: 7px 14px; }
+.paginas .button-small { display: inline-block; padding: 7px 14px; }
 .pagina-dex .pestanas button, .pestanas button { height: 30px; }
 .sugerencias-container { max-height: 170px !important; overflow-y: auto; }
 .barra-top { margin-top: 0; padding-top: 1px; }
-.barra-top .button-small { display: inline-block; line-height: 16px; vertical-align: middle; }
+.barra-top .button-small { display: inline-block; }
 .barra-top select { vertical-align: middle; }
 
 /* Zonas marcadas sobre el mapa */
@@ -760,34 +287,22 @@ select {
 /* Cinco controles en la barra de la ficha */
 .barra-top .acciones .button-small { padding-left: 5px; padding-right: 5px; margin-left: 1px; }
 
-/* La ficha del Pokémon queda fija arriba, igual que la barra de abajo */
 /* Sin position:fixed: en la 3DS queda pegado a la pantalla de abajo. busqueda.js la mueve. */
 body.pagina-ficha:not(.pagina-dex) #arriba { position: absolute; top: 0; left: 0; right: 0; z-index: 900; }
 #arriba:not(.tema) { background-color: #10131a; }
 body.pagina-ficha:not(.pagina-dex) .barra-top { margin-top: 220px; }
 
-/* La ficha fija ocupa solo lo que mide: al subir, el contenido aprovecha el resto de la pantalla.
-   Los botones siguen empezando en 220px (pantalla táctil). */
+/* La ficha fija ocupa solo lo que mide: al subir, el contenido aprovecha el resto de la pantalla. Los botones siguen empezando en 220px (pantalla táctil). */
 body.pagina-ficha:not(.pagina-dex) #arriba { height: auto; padding-bottom: 4px; }
 
 /* Relaciones de tipo en la tarjeta */
-#resumen .fila-resumen { margin-top: 2px; line-height: 15px; }
-#resumen .chip.icono { padding: 0 2px; line-height: 12px; }
-#resumen .chip.icono:before { width: 11px; height: 11px; margin: 0; vertical-align: -2px; -webkit-background-size: 11px 11px; background-size: 11px 11px; }
+#resumen .fila-resumen { margin-top: 2px; }
+#resumen .chip.icono { padding: 0 2px; }
+#resumen .chip.icono:before { margin: 0; }
 
 /* ---------- Todos los botones con la altura de "Buscar" (20px) ---------- */
-button, select, input[type="submit"], input[type="text"],
-.button, .button-small, .enlaces-mapa .evo-link, .rejilla .button, .rejilla select, #inicio .fila-tipos .button, .barra-top .button-small {
-    height: 20px !important;
-    min-height: 0 !important;
-    line-height: 18px !important;
-    padding-top: 0 !important;
-    padding-bottom: 0 !important;
-    -webkit-box-sizing: border-box;
-    box-sizing: border-box;
-    vertical-align: middle;
-}
-a.button, a.button-small, .enlaces-mapa a.evo-link { display: inline-block; }
+button, select, input[type="submit"], input[type="text"], .button, .button-small, .rejilla .button, .rejilla select, #inicio .fila-tipos .button, .barra-top .button-small { height: 20px !important; min-height: 0 !important; line-height: 18px !important; padding-top: 0 !important; padding-bottom: 0 !important; -webkit-box-sizing: border-box; box-sizing: border-box; vertical-align: middle; }
+a.button, a.button-small { display: inline-block; }
 .rejilla a.button, .button-back a.button { display: block; }
 .button img { height: 14px; width: 14px; vertical-align: -2px; }
 .nav-button img { max-height: 18px; }
@@ -799,3 +314,72 @@ a.button, a.button-small, .enlaces-mapa a.evo-link { display: inline-block; }
 #search-container input { margin-top: 0; margin-bottom: 0; }
 #search-container .nav-arrow { width: 18px; height: 18px; margin: 1px 0 0; }
 #abajo { padding-bottom: 26px; }
+
+/* Tablas de tipos: el resultado se ve completo en la pantalla de arriba */
+.gen-arriba { height: 220px; min-height: 0; overflow: hidden; }
+.gen-arriba h2 { margin: 2px 0; font-size: 14px; }
+.gen-arriba .type-detail { margin: 0; padding: 0 3px; border: 0; background: none; -webkit-box-shadow: none; box-shadow: none; }
+.gen-arriba .type-header { font-size: 13px; line-height: 16px; }
+.gen-arriba .type-section { border: 0; background: none; line-height: 16px; }
+.gen-arriba .type-section strong { display: inline; font-size: 11px; }
+.gen-arriba .type-list { margin: 0; }
+.gen-arriba .type-tag { display: inline-block; line-height: 14px; min-width: 0; }
+.gen-arriba .type-tag:before { width: 10px; height: 10px; margin-right: 2px; vertical-align: -2px; -webkit-background-size: 10px 10px; background-size: 10px 10px; }
+.gen-arriba .type-detail .note { font-size: 10px; text-align: center; }
+
+/* Resultado ordenado en filas: etiqueta a la izquierda, tipos en columnas */
+.gen-arriba .type-header { display: block; margin: 0 8px 3px; padding: 2px 0; text-align: center; }
+.gen-arriba .type-section { position: relative; padding: 3px 0 2px 84px; min-height: 16px; text-align: left; border-top: 1px solid #2c3448; }
+.gen-arriba .type-section strong { position: absolute; left: 0; top: 3px; margin: 0; text-align: right; line-height: 14px; color: #ffcb05; }
+.gen-arriba .type-tag { padding: 0; text-align: center; white-space: nowrap; overflow: hidden; -webkit-box-sizing: border-box; box-sizing: border-box; }
+.gen-arriba .type-detail .note { margin: 0 8px; padding: 3px 0 0; border-top: 1px solid #2c3448; color: #BBB; }
+.gen-arriba .type-section { margin: 0 4px; padding-left: 80px; }
+.gen-arriba .type-section strong { width: 75px; }
+.gen-arriba .type-list { display: block; font-size: 0; text-align: left; }
+.gen-arriba .type-tag { width: 68px; margin: 0 2px 2px 0; font-size: 10px; }
+.gen-arriba .type-list { line-height: 0; }
+.gen-arriba .type-tag { vertical-align: top; }
+
+/* ---------- Inicio: botones grandes en la pantalla táctil (212px) ---------- */
+#inicio .menu { padding: 4px 6px 0; }
+#inicio .menu .principal { display: block; height: 40px !important; line-height: 38px !important; margin: 0 2px 2px; font-size: 16px; }
+#inicio .rejilla .button { display: block; height: 46px !important; line-height: 16px !important; padding-top: 5px !important; font-size: 12px; border-radius: 12px; }
+#inicio .rejilla .button img { display: block; width: 18px; height: 18px; margin: 0 auto 2px; }
+#inicio .fila-tipos { margin-top: 4px; }
+#inicio .fila-tipos .button { display: inline-block; width: 82px; height: 30px !important; line-height: 28px !important; }
+#inicio .fila-idioma { margin-top: 5px; text-align: center; }
+#inicio .fila-idioma select { width: 110px; }
+
+/* La parte de arriba de la Pokédex también se queda arriba */
+body.pagina-dex #arriba-dex { position: absolute; top: 0; left: 0; right: 0; z-index: 900; background-color: #10131a; }
+body.pagina-dex .barra-top { margin-top: 220px; }
+
+/* Iconos de la tarjeta: 13px */
+#resumen .fila-resumen { line-height: 17px; }
+#resumen .chip.icono { line-height: 14px; }
+#resumen .chip.icono:before { width: 13px; height: 13px; vertical-align: -3px; -webkit-background-size: 13px 13px; background-size: 13px 13px; }
+
+/* Pestañas siempre a mano */
+.pestanas { position: relative; z-index: 800; background-color: #10131a; }
+
+/* Vistos hace poco: 3 por fila en la pantalla táctil */
+#recientes { text-align: center; }
+#recientes .titulo-seccion { margin: 6px 0 2px; }
+#recientes .tarjeta { display: inline-block; vertical-align: top; width: 92px; height: 54px; margin: 2px; padding: 2px 0; font-size: 11px; overflow: hidden; }
+#recientes .tarjeta img { display: block; width: 38px; height: 38px; margin: 0 auto; }
+#recientes .titulo-seccion { padding-top: 0; }
+
+/* Juego e idioma, en la misma fila */
+.fila-idioma { white-space: nowrap; }
+.fila-idioma #btn-juego { width: 206px !important; }
+.fila-idioma #btn-lang { width: 90px !important; }
+
+/* Respuesta inmediata al tocar */
+a.button:active, button:active, .tarjeta:active, .sugerencia-item:active, #dia a:active { opacity: 0.55; }
+
+/* Inicio: que se note que se puede elegir el juego */
+#inicio-logo { height: 52px; }
+#dia img { width: 76px; height: 76px; }
+#mi-juego { margin: 6px 6px 0; font-size: 12px; line-height: 18px; color: #ffcb05; white-space: nowrap; overflow: hidden; }
+#mi-juego b { color: #FFF; }
+#inicio .fila-idioma #btn-juego { background-color: #ffcb05; color: #10131a; border-color: #ffcb05; font-weight: bold; }

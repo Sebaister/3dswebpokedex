@@ -5,13 +5,13 @@
     <title>Buscar Pokémon</title>
     <meta name="viewport" content="width=320, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="format-detection" content="telephone=no">
-    <link rel="stylesheet" href="estilos.css?v=36">
+    <link rel="stylesheet" href="estilos.css?v=55">
     <script>
     // Sistema de idiomas simple para 3DS
     var translations = {
         "es": {
-            "title": "Buscar Pokémon", "back": "Volver", "search": "Buscar", "language": "EN",
-            "menu": "Pokédex", "team": "+Equipo", "in_team": "-Equipo",
+            "title": "Buscar Pokémon", "recent": "Vistos hace poco", "no_game_data": "No hay datos de zonas para", "back": "Inicio", "search": "Buscar",
+            "menu": "Lista", "team": "+Equipo", "in_team": "-Equipo",
             "team_full": "El equipo ya tiene 6 Pokémon",
             "tab_info": "Info", "tab_stats": "Stats", "tab_types": "Tipos", "tab_evo": "Evo",
             "pokemon_not_found": "Pokémon no encontrado", "enter_name_number": "Por favor ingrese un nombre o número",
@@ -34,7 +34,7 @@
             "current": "actual",
             "changes": "Cambios entre generaciones",
             "until": "Hasta Gen",
-            "named_map": "Mapa con nombres",
+            
             "tap_place": "Toca un lugar ◉ para verlo en el mapa",
             "tab_zones": "Zonas",
             "tab_forms": "Formas",
@@ -51,8 +51,8 @@
             "hint": "Escribe un nombre o número abajo."
         },
         "en": {
-            "title": "Search Pokémon", "back": "Back", "search": "Search", "language": "ES",
-            "menu": "Pokédex", "team": "+Team", "in_team": "-Team",
+            "title": "Search Pokémon", "recent": "Recently viewed", "no_game_data": "No location data for", "back": "Home", "search": "Search",
+            "menu": "List", "team": "+Team", "in_team": "-Team",
             "team_full": "Your team already has 6 Pokémon",
             "tab_info": "Info", "tab_stats": "Stats", "tab_types": "Types", "tab_evo": "Evo",
             "pokemon_not_found": "Pokémon not found", "enter_name_number": "Please enter a name or number",
@@ -75,7 +75,7 @@
             "current": "current",
             "changes": "Changes across generations",
             "until": "Up to Gen",
-            "named_map": "Map with names",
+            
             "tap_place": "Tap a ◉ place to see it on the map",
             "tab_zones": "Areas",
             "tab_forms": "Forms",
@@ -149,8 +149,8 @@
 
     <!-- PANTALLA INFERIOR: táctil -->
     <div class="barra-top">
-        <a href="index.html" class="button-small" id="back-btn">Volver</a>
-        <a href="pokedex.html" class="button-small azul" id="menu-btn">Pokédex</a>
+        <a href="index.html" class="button-small" id="back-btn">Inicio</a>
+        <a href="pokedex.html" class="button-small azul" id="menu-btn">Lista</a>
         <select id="btn-lang" onchange="changeLang(this.value);"><option value="la">Latino</option><option value="es">España</option><option value="en">English</option></select>
         <span class="acciones">
             <a href="#" onclick="return alternarShiny();" class="button-small gris" id="shiny-btn">Shiny</a>
@@ -160,6 +160,8 @@
     </div>
 
     <!-- Detalles por pestañas -->
+    <div id="recientes"></div>
+
     <div id="abajo" style="display: none;">
         <div class="pestanas">
             <button type="button" id="tab-info" onclick="cambiarPestana('info');">Info</button><button type="button" id="tab-stats" onclick="cambiarPestana('stats');">Stats</button><button type="button" id="tab-types" onclick="cambiarPestana('types');">Tipos</button><button type="button" id="tab-zones" onclick="cambiarPestana('zones');">Zonas</button><button type="button" id="tab-evo" onclick="cambiarPestana('evo');">Evo</button><button type="button" id="tab-forms" onclick="cambiarPestana('forms');">Formas</button>
@@ -184,8 +186,8 @@
         </div>
     </div>
 
-    <script src="tipos.js?v=36"></script>
-    <script src="busqueda.js?v=36"></script>
+    <script src="tipos.js?v=55"></script>
+    <script src="busqueda.js?v=55"></script>
     <script>
         function updatePageTexts() {
             document.getElementById('back-btn').textContent = getText('back');

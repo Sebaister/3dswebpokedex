@@ -19,17 +19,15 @@ var secciones = [
 
 // Muestra el tipo seleccionado
 function showType(genId, type) {
-    var container = document.getElementById(genId + '-details');
-    var details = container.getElementsByClassName('type-detail');
-    for (var i = 0; i < details.length; i++) {
-        details[i].style.display = 'none';
-    }
+    tipoAbierto[genId] = type;
+    createTypeDetails(genId, window.typeData[genId]);
 
     var element = document.getElementById(genId + '-' + type);
     if (element) {
-        element.style.display = 'block';
-        element.scrollIntoView();
-        tipoAbierto[genId] = type;
+        // El resultado sale en la pantalla de arriba, en el lugar de los cambios
+        var notas = document.getElementById(genId + '-changes');
+        if (notas) notas.style.display = 'none';
+        irArriba();
     }
 }
 
@@ -61,14 +59,13 @@ function createTypeDetails(genId, typeData) {
 
     container.innerHTML = '';
 
-    for (var type in typeData) {
-        if (!typeData.hasOwnProperty(type)) continue;
-
+    var type = tipoAbierto[genId];
+    if (type && typeData[type]) {
         var data = typeData[type];
         var detailDiv = document.createElement('div');
         detailDiv.id = genId + '-' + type;
         detailDiv.className = 'type-detail';
-        detailDiv.style.display = tipoAbierto[genId] === type ? 'block' : 'none';
+        detailDiv.style.display = 'block';
 
         var html = '<div class="type-header ' + type + '">' + nombreTipo(type) + '</div>';
 
@@ -108,7 +105,7 @@ function renderizarTipos() {
 
 function loadData() {
     var xhr = new XMLHttpRequest();
-    xhr.open('GET', 'types.json?v=4', true);
+    xhr.open('GET', 'types.json?v=5', true);
     xhr.onreadystatechange = function() {
         if (xhr.readyState === 4) {
             if (xhr.status === 200) {
