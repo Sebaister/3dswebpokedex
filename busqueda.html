@@ -5,125 +5,9 @@
     <title>Buscar Pokémon</title>
     <meta name="viewport" content="width=320, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="format-detection" content="telephone=no">
-    <link rel="stylesheet" href="estilos.css?v=55">
-    <script>
-    // Sistema de idiomas simple para 3DS
-    var translations = {
-        "es": {
-            "title": "Buscar Pokémon", "recent": "Vistos hace poco", "no_game_data": "No hay datos de zonas para", "back": "Inicio", "search": "Buscar",
-            "menu": "Lista", "team": "+Equipo", "in_team": "-Equipo",
-            "team_full": "El equipo ya tiene 6 Pokémon",
-            "tab_info": "Info", "tab_stats": "Stats", "tab_types": "Tipos", "tab_evo": "Evo",
-            "pokemon_not_found": "Pokémon no encontrado", "enter_name_number": "Por favor ingrese un nombre o número",
-            "no_data": "No hay datos cargados", "error_load_data": "Error al cargar los datos",
-            "error_connection": "Error de conexión", "loading": "Cargando...",
-            "hp": "PS", "attack": "Ataque", "defense": "Defensa", "special_attack": "At. Especial",
-            "special_defense": "Def. Especial", "speed": "Velocidad", "total": "Total",
-            "weak": "Débil:", "immune": "Inmune:", "no_weak": "Sin debilidades",
-            "check_type_chart": "Revisar tabla de tipos", "interactions": "Interacciones de Tipo",
-            "weak_against": "Débil contra:", "resistant_to": "Resistente a:", "immune_to": "Inmune a:",
-            "strong_against": "Fuerte contra:", "family": "Línea evolutiva:", "no_evolutions": "No evoluciona.",
-            "category": "Categoría", "height": "Altura", "weight": "Peso", "abilities": "Habilidades",
-            "hidden": "oculta", "catch_rate": "Ratio de captura", "gender": "Género", "genderless": "Sin género",
-            "egg_groups": "Grupos huevo", "egg_cycles": "Eclosión", "cycles": "ciclos", "steps": "pasos",
-            "happiness": "Amistad inicial", "growth": "Crecimiento", "base_exp": "Exp. base",
-            "legendary": "Legendario", "mythical": "Singular", "evs": "EVs que da al vencerlo:",
-            "range": "Rango posible", "level": "Nivel",
-            "special": "Especial",
-            "view_as": "Ver como en:",
-            "current": "actual",
-            "changes": "Cambios entre generaciones",
-            "until": "Hasta Gen",
-            
-            "tap_place": "Toca un lugar ◉ para verlo en el mapa",
-            "tab_zones": "Zonas",
-            "tab_forms": "Formas",
-            "no_forms": "No tiene otras formas.",
-            "choose_form": "Toca una forma para ver su ficha:",
-            "no_zones": "Sin datos de aparición salvaje. Puede obtenerse por evolución, crianza, intercambio o evento.",
-            "see_previous": "Mira las zonas de:",
-            "base_zones": "Zonas de la especie, no de esta forma en concreto.",
-            "not_in_game": "Sin datos de aparición en",
-            "game": "Juego:",
-            "region": "Región",
-            "other_region": "Otras",
-            "lv": "Nv.",
-            "hint": "Escribe un nombre o número abajo."
-        },
-        "en": {
-            "title": "Search Pokémon", "recent": "Recently viewed", "no_game_data": "No location data for", "back": "Home", "search": "Search",
-            "menu": "List", "team": "+Team", "in_team": "-Team",
-            "team_full": "Your team already has 6 Pokémon",
-            "tab_info": "Info", "tab_stats": "Stats", "tab_types": "Types", "tab_evo": "Evo",
-            "pokemon_not_found": "Pokémon not found", "enter_name_number": "Please enter a name or number",
-            "no_data": "No data loaded", "error_load_data": "Error loading data",
-            "error_connection": "Connection error", "loading": "Loading...",
-            "hp": "HP", "attack": "Attack", "defense": "Defense", "special_attack": "Sp. Attack",
-            "special_defense": "Sp. Defense", "speed": "Speed", "total": "Total",
-            "weak": "Weak:", "immune": "Immune:", "no_weak": "No weaknesses",
-            "check_type_chart": "Check type chart", "interactions": "Type Interactions",
-            "weak_against": "Weak against:", "resistant_to": "Resistant to:", "immune_to": "Immune to:",
-            "strong_against": "Strong against:", "family": "Evolution line:", "no_evolutions": "Does not evolve.",
-            "category": "Category", "height": "Height", "weight": "Weight", "abilities": "Abilities",
-            "hidden": "hidden", "catch_rate": "Catch rate", "gender": "Gender", "genderless": "Genderless",
-            "egg_groups": "Egg groups", "egg_cycles": "Hatching", "cycles": "cycles", "steps": "steps",
-            "happiness": "Base friendship", "growth": "Growth", "base_exp": "Base exp.",
-            "legendary": "Legendary", "mythical": "Mythical", "evs": "EVs yielded:",
-            "range": "Possible range", "level": "Level",
-            "special": "Special",
-            "view_as": "View as in:",
-            "current": "current",
-            "changes": "Changes across generations",
-            "until": "Up to Gen",
-            
-            "tap_place": "Tap a ◉ place to see it on the map",
-            "tab_zones": "Areas",
-            "tab_forms": "Forms",
-            "no_forms": "No other forms.",
-            "choose_form": "Tap a form to see it:",
-            "no_zones": "No wild encounter data. It may be obtained by evolution, breeding, trade or event.",
-            "see_previous": "See the areas for:",
-            "base_zones": "Areas of the species, not of this particular form.",
-            "not_in_game": "No encounter data in",
-            "game": "Game:",
-            "region": "Region:",
-            "other_region": "Other",
-            "lv": "Lv.",
-            "hint": "Type a name or number below."
-        }
-    };
-
-    // Español latino
-    translations.la = {};
-    for (var clave in translations.es) translations.la[clave] = translations.es[clave];
-    translations.la.enter_name_number = "Ingresa un nombre o número";
-    translations.la.check_type_chart = "Ver tabla de tipos";
-    translations.la.egg_groups = "Grupos de huevo";
-
-    // El latino es el idioma principal
-    var currentLang = "la";
-    try {
-        var savedLang = localStorage.getItem("pokeLang2");
-        if (savedLang === "es" || savedLang === "en") currentLang = savedLang;
-    } catch(e) {
-        // Ignorar errores (3DS puede no soportar localStorage)
-    }
-
-    function changeLang(idioma) {
-        currentLang = idioma;
-        try {
-            localStorage.setItem("pokeLang2", currentLang);
-        } catch(e) {}
-        updatePageTexts();
-        return false;
-    }
-
-    function getText(key) {
-        return translations[currentLang][key] || key;
-    }
-    </script>
+    <link rel="stylesheet" href="css/estilos.css?v=58">
 </head>
-<body class="pagina-ficha">
+<body class="pagina-ficha" data-pagina="busqueda">
     <!-- PANTALLA SUPERIOR: resumen (220px de alto) -->
     <div id="arriba">
         <div id="logoContainer">
@@ -186,26 +70,8 @@
         </div>
     </div>
 
-    <script src="tipos.js?v=55"></script>
-    <script src="busqueda.js?v=55"></script>
-    <script>
-        function updatePageTexts() {
-            document.getElementById('back-btn').textContent = getText('back');
-            document.getElementById('menu-btn').textContent = getText('menu');
-            document.getElementById('search-btn').value = getText('search');
-            document.getElementById('btn-lang').value = currentLang;
-            document.getElementById('tab-info').textContent = getText('tab_info');
-            document.getElementById('tab-stats').textContent = getText('tab_stats');
-            document.getElementById('tab-types').textContent = getText('tab_types');
-            document.getElementById('tab-evo').textContent = getText('tab_evo');
-            document.title = getText('title');
-            document.getElementById('pista').textContent = getText('hint');
-            document.getElementById('tab-zones').textContent = getText('tab_zones');
-            document.getElementById('tab-forms').textContent = getText('tab_forms');
-            onLanguageChange();
-        }
-
-        window.addEventListener('load', updatePageTexts);
-    </script>
+    <script src="js/idiomas.js?v=58"></script>
+    <script src="js/comun.js?v=58"></script>
+    <script src="js/busqueda.js?v=58"></script>
 </body>
 </html>

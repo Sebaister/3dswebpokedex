@@ -20,13 +20,14 @@ El objetivo principal de este proyecto es poder consultar información de Pokém
 - Lista por generación o por región, favoritos, equipo, calculadora de tipos, mapas y tablas de tipos.
 - Español latino, español de España e inglés.
 - Eliges el juego que estás jugando y la información se ajusta a su generación y región.
+- En teléfonos, tablets y computadoras usa una vista adaptada; la de dos pantallas es solo para la consola.
 - Ligera y sin publicidad.
 
 ### ⚙️ Tecnologías usadas
 
 - HTML, CSS y JavaScript puro (ES5, compatible con el navegador de la 3DS).
 - Datos adaptados desde la [PokéAPI](https://pokeapi.co/); mapas y nombres de lugares desde [WikiDex](https://www.wikidex.net/).
-- Datos en archivos JSON (`/datos`, `/zonas`) y sprites en `/sprites`.
+- Código en `/js` y `/css`, datos JSON en `/datos`, imágenes en `/sprites`, `/iconos` y `/mapas`.
 
 ### 📲 En la consola
 
@@ -78,13 +79,14 @@ The main goal of this project is to easily check Pokémon data while playing on 
 - List by generation or region, favorites, team, type calculator, maps and type charts.
 - Latin American Spanish, European Spanish and English.
 - Pick the game you are playing and the data follows its generation and region.
+- Phones, tablets and computers get an adapted view; the two-screen layout is for the console only.
 - Lightweight, with no ads.
 
 ### ⚙️ Technologies Used
 
 - Pure HTML, CSS, and JavaScript (ES5, compatible with the 3DS browser).
 - Data adapted from [PokéAPI](https://pokeapi.co/); maps and place names from [WikiDex](https://www.wikidex.net/).
-- JSON data in `/datos` and `/zonas`, sprites in `/sprites`.
+- Code in `/js` and `/css`, JSON data in `/datos`, images in `/sprites`, `/iconos` and `/mapas`.
 
 ### 📲 On the console
 

@@ -5,9 +5,9 @@
     <title>Pokédex</title>
     <meta name="viewport" content="width=320, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="format-detection" content="telephone=no">
-    <link rel="stylesheet" href="estilos.css?v=55">
+    <link rel="stylesheet" href="css/estilos.css?v=58">
 </head>
-<body class="pagina-ficha pagina-dex">
+<body class="pagina-ficha pagina-dex" data-pagina="pokedex">
     <!-- PANTALLA SUPERIOR: solo para mirar -->
     <div id="arriba-dex">
         <h1 id="seccion">Pokédex</h1>
@@ -18,7 +18,7 @@
     <div class="barra-top">
         <a href="index.html" class="button-small" id="back-btn">Inicio</a>
         <a href="busqueda.html" class="button-small azul" id="search-link">Buscar</a>
-        <select id="btn-lang" onchange="cambiarIdioma(this.value);"><option value="la">Latino</option><option value="es">España</option><option value="en">English</option></select>
+        <select id="btn-lang" onchange="changeLang(this.value);"><option value="la">Latino</option><option value="es">España</option><option value="en">English</option></select>
     </div>
     <div class="pestanas">
         <button type="button" id="tab-lista" onclick="abrirVista('lista');">Lista</button><button type="button" id="tab-favoritos" onclick="abrirVista('favoritos');">Favoritos</button><button type="button" id="tab-equipo" onclick="abrirVista('equipo');">Equipo</button><button type="button" id="tab-calc" onclick="abrirVista('calc');">Calculadora</button><button type="button" id="tab-mapas" onclick="abrirVista('mapas');">Mapas</button>
@@ -26,7 +26,8 @@
     <div id="controles"></div>
     <div id="vista">...</div>
 
-    <script src="tipos.js?v=55"></script>
-    <script src="pokedex.js?v=55"></script>
+    <script src="js/idiomas.js?v=58"></script>
+    <script src="js/comun.js?v=58"></script>
+    <script src="js/pokedex.js?v=58"></script>
 </body>
 </html>
