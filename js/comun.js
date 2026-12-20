@@ -278,3 +278,20 @@ if (ES_MOVIL) {
         if (vista320) vista320.setAttribute("content", "width=device-width, initial-scale=1.0");
     }
 }
+
+// ---------- Compartido por la ficha y Mi equipo ----------
+
+// Número que identifica lo que se está viendo (especie o forma)
+function claveDe(pokemon) {
+    return pokemon.clave || pokemon.id;
+}
+
+// Descripción, habilidades, ataques, etc. se piden de 100 en 100 Pokémon
+function bloqueDe(id) {
+    return Math.floor((id - 1) / 100);
+}
+
+// Posición de cada idioma en los datos: España, inglés, latino
+function indiceIdioma() {
+    return currentLang === "en" ? 1 : (currentLang === "la" ? 2 : 0);
+}

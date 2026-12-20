@@ -16,8 +16,8 @@ El objetivo principal de este proyecto es poder consultar información de Pokém
 
 - Diseñada para las dos pantallas: la información arriba y los botones abajo, en la táctil.
 - Ficha de los 1025 Pokémon: tipos, debilidades, estadísticas, habilidades, evoluciones y zonas de aparición en el mapa.
-- Datos según la generación (Gen 1 a 9), formas regionales, Mega y sprites shiny.
-- Lista por generación o por región, favoritos, equipo, calculadora de tipos, mapas y tablas de tipos.
+- Datos según la generación (Gen 1 a 9), formas regionales, Mega, Gigamax y sprites shiny.
+- Lista por generación o por región, favoritos, equipo, mapas y tablas de tipos.
 - Español latino, español de España e inglés.
 - Eliges el juego que estás jugando y la información se ajusta a su generación y región.
 - En teléfonos, tablets y computadoras usa una vista adaptada; la de dos pantallas es solo para la consola.
@@ -75,8 +75,8 @@ The main goal of this project is to easily check Pokémon data while playing on 
 
 - Designed for both screens: information on top, buttons on the touch screen.
 - Pages for all 1025 Pokémon: types, weaknesses, stats, abilities, evolutions and encounter locations on the map.
-- Data by generation (Gen 1 to 9), regional forms, Mega Evolutions and shiny sprites.
-- List by generation or region, favorites, team, type calculator, maps and type charts.
+- Data by generation (Gen 1 to 9), regional forms, Mega Evolutions, Gigantamax and shiny sprites.
+- List by generation or region, favorites, team, maps and type charts.
 - Latin American Spanish, European Spanish and English.
 - Pick the game you are playing and the data follows its generation and region.
 - Phones, tablets and computers get an adapted view; the two-screen layout is for the console only.

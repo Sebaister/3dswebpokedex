@@ -1,13 +1,13 @@
-// Lista, favoritos, equipo y calculadora (ES5, compatible con 3DS)
+// Lista, favoritos y mapas (ES5, compatible con 3DS). Mi equipo está en equipo.js
 var POR_PAGINA = 20;
 var pokemons = null;
 var tabla = null;
+var tiposTodos = null;   // tablas de tipos de cada generación
 var vista = "lista";
 var filtro = { gen: "", tipo: "", pagina: 0 };
-var calc = { a: "fuego", b: "" };
 var formas = {};
 var regiones = {};   // datos/regiones.json: Pokédex de cada región, en su orden
-var CATEGORIAS = ["alola", "galar", "hisui", "paldea", "mega", "otra"];
+var CATEGORIAS = ["alola", "galar", "hisui", "paldea", "gmax", "mega", "otra"];
 
 // La posición se guarda en la dirección para volver al mismo sitio
 function guardarEstado() {
@@ -18,7 +18,7 @@ function guardarEstado() {
 
 function leerEstado() {
     var partes = window.location.hash.replace("#", "").split("/");
-    if (/^(lista|favoritos|equipo|calc|mapas)$/.test(partes[0])) vista = partes[0];
+    if (/^(lista|favoritos|equipo|mapas)$/.test(partes[0])) vista = partes[0];
     var juego = miJuego();
     // Sin filtro en la dirección, la lista empieza en la región del juego elegido
     filtro.gen = partes.length > 1 ? partes[1] : (juego ? "r-" + juego[4] : "");
@@ -192,91 +192,6 @@ function vistaFavoritos() {
     return html + "</div>";
 }
 
-function quitarDelEquipo(id) {
-    var ids = leerLista("pokeTeam");
-    var posicion = ids.indexOf(id);
-    if (posicion >= 0) ids.splice(posicion, 1);
-    guardarLista("pokeTeam", ids);
-    dibujar();
-    return false;
-}
-
-function vistaEquipo() {
-    var equipo = porIds(leerLista("pokeTeam"));
-    if (!equipo.length) return "<p>" + getText("no_team") + "</p>";
-
-    var i, tipo;
-    var html = "<div class='rejilla'>";
-    for (i = 0; i < equipo.length; i++) {
-        html += "<span style='display:inline-block;vertical-align:top'>" + tarjeta(equipo[i]) +
-                "<br><a href='#' class='button-small gris' onclick='return quitarDelEquipo(" + (equipo[i].clave || equipo[i].id) + ");'>" +
-                getText("remove") + "</a></span> ";
-    }
-    html += "</div><div class='titulo-seccion'>" + getText("analysis") + "</div>";
-
-    html += "<table class='datos'><tr><th class='nombre'>" + getText("type") + "</th><th>" + getText("weak") +
-            "</th><th>" + getText("resist") + "</th></tr>";
-    var defensas = [];
-    var ataques = [];
-    for (i = 0; i < equipo.length; i++) {
-        defensas.push(multiplicadores(equipo[i].tipos, tabla));
-        ataques = ataques.concat(fuerteContra(equipo[i].tipos, tabla));
-    }
-    for (tipo in tabla) {
-        var debiles = 0, resisten = 0;
-        for (i = 0; i < defensas.length; i++) {
-            if (defensas[i][tipo] > 1) debiles++;
-            if (defensas[i][tipo] < 1) resisten++;
-        }
-        var clase = debiles > resisten ? "mal" : (resisten > debiles ? "bien" : "");
-        html += "<tr class='" + clase + "'><td class='nombre'>" + chipTipo(tipo) + "</td><td>" + debiles +
-                "</td><td>" + resisten + "</td></tr>";
-    }
-    html += "</table>";
-
-    var sinCubrir = "";
-    for (tipo in tabla) {
-        if (ataques.indexOf(tipo) === -1) sinCubrir += chipTipo(tipo);
-    }
-    return html + "<div class='titulo-seccion'>" + (sinCubrir ? getText("uncovered") : getText("covered")) + "</div>" + sinCubrir;
-}
-
-// ---------- Calculadora ----------
-
-function cambiarCalc() {
-    calc.a = document.getElementById("c-a").value;
-    calc.b = document.getElementById("c-b").value;
-    dibujar();
-}
-
-function vistaCalc() {
-    document.getElementById("controles").innerHTML =
-        "<select id='c-a' onchange='cambiarCalc();'>" + opcionesTipos(calc.a, getText("type1")) + "</select>" +
-        "<select id='c-b' onchange='cambiarCalc();'>" + opcionesTipos(calc.b, getText("type2")) + "</select>";
-
-    var tipos = [];
-    if (calc.a) tipos.push(calc.a);
-    if (calc.b && calc.b !== calc.a) tipos.push(calc.b);
-    if (!tipos.length) return "";
-
-    var defensa = multiplicadores(tipos, tabla);
-    var html = "<div class='titulo-seccion'>" + getText("takes") + "</div>";
-    var niveles = [4, 2, 1, 0.5, 0.25, 0];
-    var etiquetas = ["x4", "x2", "x1", "x1/2", "x1/4", "x0"];
-    for (var n = 0; n < niveles.length; n++) {
-        var chips = "";
-        for (var tipo in defensa) {
-            if (defensa[tipo] === niveles[n]) chips += chipTipo(tipo);
-        }
-        if (chips) html += "<p><b>" + etiquetas[n] + "</b> " + chips + "</p>";
-    }
-
-    var fuerte = fuerteContra(tipos, tabla);
-    html += "<div class='titulo-seccion'>" + getText("hits") + "</div>";
-    for (var i = 0; i < fuerte.length; i++) html += chipTipo(fuerte[i]);
-    return html;
-}
-
 // ---------- Mapas ----------
 
 var region = "kanto";
@@ -320,9 +235,6 @@ function dibujarArriba() {
             if (i === 2) html += "<br>";
         }
         html += "</div>";
-    } else if (vista === "calc") {
-        html = LOGO + "<div class='dato-grande'>" + (calc.a ? chipTipo(calc.a) : "") +
-               (calc.b && calc.b !== calc.a ? chipTipo(calc.b) : "") + "</div>";
     } else {
         html = "<img class='mapa-arriba' src='mapas/" + region + ".jpg?v=2' alt=''><div>" + nombreRegion(region) + "</div>";
     }
@@ -339,7 +251,7 @@ function dibujar() {
     document.getElementById("back-btn").textContent = getText("back");
     document.getElementById("search-link").textContent = getText("search");
     document.getElementById("btn-lang").value = currentLang;
-    var nombres = ["lista", "favoritos", "equipo", "calc", "mapas"];
+    var nombres = ["lista", "favoritos", "equipo", "mapas"];
     for (var i = 0; i < nombres.length; i++) {
         var boton = document.getElementById("tab-" + nombres[i]);
         boton.textContent = getText(nombres[i]);
@@ -348,7 +260,7 @@ function dibujar() {
     if (!pokemons || !tabla) return;
 
     document.getElementById("controles").innerHTML = "";
-    var vistas = { lista: vistaLista, favoritos: vistaFavoritos, equipo: vistaEquipo, calc: vistaCalc, mapas: vistaMapas };
+    var vistas = { lista: vistaLista, favoritos: vistaFavoritos, equipo: vistaEquipo, mapas: vistaMapas };
     document.getElementById("vista").innerHTML = vistas[vista]();
     document.getElementById("vista").className = "vista-" + vista;
     dibujarArriba();
@@ -363,10 +275,11 @@ function errorCarga(error) {
 
 pedirJSON("datos/types.json?v=6", function(tipos, error) {
     if (!tipos) return errorCarga(error);
+    tiposTodos = tipos;
     tabla = tipos.gen6;
     pedirJSON("datos/pokedata.json?v=6", function(datos, errorDatos) {
         if (!datos) return errorCarga(errorDatos);
-        pedirJSON("datos/formas.json?v=3", function(variantes) {
+        pedirJSON("datos/formas.json?v=5", function(variantes) {
             pedirJSON("datos/regiones.json?v=1", function(listas) {
                 regiones = listas || {};
                 formas = variantes || {};

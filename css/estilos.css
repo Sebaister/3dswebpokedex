@@ -213,7 +213,7 @@ select { background-color: #1c2130; color: #FFF; border: 1px solid #3a4460; bord
 .chip.acero:before, .type-btn.acero:before, .type-tag.acero:before, .type-header.acero:before { background-image: url(../iconos/acero.png); }
 .chip.hada:before, .type-btn.hada:before, .type-tag.hada:before, .type-header.hada:before { background-image: url(../iconos/hada.png); }
 #gen1-types .type-btn, #gen2-types .type-btn, #gen6-types .type-btn { width: 92px; padding: 5px 2px; margin: 4px; }
-.pagina-dex .pestanas button { width: 20%; font-size: 9px; }
+.pagina-dex .pestanas button { width: 25%; font-size: 10px; }
 .barra-top select { font-size: 11px; }
 #selector-gen { text-align: center; background-color: #1a1f2c; font-size: 11px; }
 #selector-gen select { font-size: 11px; }
@@ -433,3 +433,50 @@ html.movil #recientes .tarjeta img { width: 48px; height: 48px; }
     html.movil .button, html.movil button, html.movil select, html.movil .tarjeta { cursor: pointer; }
 }
 
+/* ---------- Inicio más claro: primero se elige el juego ---------- */
+#juego-caja { margin: 0 2px 4px; padding: 2px 6px 4px; border: 2px solid #ffcb05; border-radius: 14px; background-color: #3a3000; text-align: center; }
+#juego-caja.con-juego { border-color: #2c3448; background-color: #1a1f2c; }
+#juego-pregunta { color: #ffcb05; font-size: 12px; font-weight: bold; line-height: 16px; }
+#inicio #btn-juego { display: block; width: 100%; height: 26px !important; line-height: 24px !important; font-size: 13px; font-weight: bold; text-align: center; border-radius: 12px; background-color: #ffcb05; color: #10131a; border-color: #ffcb05; }
+#juego-caja.con-juego #btn-juego { background-color: #262d40; color: #FFF; border-color: #3a4460; }
+#inicio .rejilla td.celda-idioma { vertical-align: top; }
+#lbl-lang { display: block; color: #ffcb05; font-size: 11px; line-height: 14px; }
+#inicio .rejilla td.celda-idioma select { height: 30px !important; line-height: 28px !important; font-size: 12px; }
+#mi-juego { white-space: normal; margin: 6px 8px 0; }
+.guia1 { color: #ffcb05; font-weight: bold; font-size: 13px; line-height: 18px; }
+.guia1 b { color: #FFF; }
+.guia2 { color: #BBB; font-size: 11px; line-height: 15px; }
+#dia img { width: 64px; height: 64px; }
+.button-back .corto { display: inline-block !important; width: 23%; min-width: 0 !important; margin: 2px 1px; padding-left: 0 !important; padding-right: 0 !important; height: 28px !important; line-height: 26px !important; text-align: center; }
+.button-back .corto.gen { background-color: #36c; }
+.button-back .corto.gen.activo { background-color: #c80; }
+
+html.movil #inicio #btn-juego { height: 44px !important; line-height: 42px !important; font-size: 15px; }
+html.movil #juego-pregunta { font-size: 14px; line-height: 22px; }
+html.movil #inicio .rejilla td.celda-idioma select { height: 52px !important; line-height: 50px !important; font-size: 13px; }
+html.movil #dia img { width: 80px; height: 80px; }
+html.movil .button-back .corto { height: 38px !important; line-height: 36px !important; }
+#inicio-logo { height: 46px; }
+
+/* ---------- Ataques y Mi equipo competitivo ---------- */
+body.pagina-ficha:not(.pagina-dex) .pestanas button { width: 14.2%; font-size: 9px; }
+.chip.icono { padding: 0 2px; line-height: 14px; }
+.chip.icono:before { margin: 0; }
+.ataques td, .ataques th { padding: 2px 1px; font-size: 11px; }
+.clase { display: inline-block; min-width: 26px; padding: 0 2px; border-radius: 6px; font-size: 9px; line-height: 13px; text-align: center; color: #FFF; }
+.clase.c1 { background-color: #777; }
+.clase.c2 { background-color: #c0392b; }
+.clase.c3 { background-color: #2f6fd0; }
+.ancho { width: 100%; max-width: none; margin: 0; }
+.editor { margin: 6px 0; padding: 4px; border: 1px solid #ffcb05; border-radius: 10px; background-color: #1a1f2c; text-align: left; }
+.editor .datos td { text-align: left; padding: 2px; }
+.editor .datos td:first-child { width: 28%; }
+.editor select { font-size: 11px; height: 26px !important; line-height: 24px !important; }
+.miembro { display: inline-block; vertical-align: top; }
+.tarjeta.sel { border-color: #ffcb05; border-width: 2px; }
+.pista-equipo { margin: 6px 4px; }
+.aviso-equipo { margin: 4px 0; padding: 3px 4px; background-color: #3a1620; border-radius: 8px; font-size: 11px; }
+html.movil .editor select { height: 38px !important; line-height: 36px !important; font-size: 13px; }
+.juego-equipo { margin: 4px 0; font-size: 11px; }
+.juego-equipo select { font-size: 11px; max-width: 200px; }
+.tarjeta.fuera { opacity: 0.6; }

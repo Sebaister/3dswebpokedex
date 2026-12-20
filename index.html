@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=320, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="format-detection" content="telephone=no">
-    <link rel="stylesheet" href="css/estilos.css?v=59">
+    <link rel="stylesheet" href="css/estilos.css?v=62">
 </head>
 <body data-pagina="inicio">
     <div id="inicio">
@@ -19,20 +19,17 @@
 
         <!-- Pantalla de abajo: táctil -->
         <div class="menu">
+            <div id="juego-caja">
+                <div id="juego-pregunta">¿A qué juego juegas?</div>
+                <select id="btn-juego" onchange="elegirMiJuego(this.value); dibujarJuegos();"></select>
+            </div>
             <a href="busqueda.html" class="button principal" tabindex="1"><img src="iconos/menu-buscar.png" alt=""><span id="btn-search">Buscar Pokémon</span></a>
             <table class="rejilla">
                 <tr><td><a href="pokedex.html#lista" class="button azul" tabindex="2"><img src="iconos/menu-lista.png" alt=""><span id="btn-list">Lista</span></a></td><td><a href="pokedex.html#favoritos" class="button azul" tabindex="3"><img src="iconos/menu-favs.png" alt=""><span id="btn-favs">Favoritos</span></a></td><td><a href="pokedex.html#equipo" class="button azul" tabindex="4"><img src="iconos/menu-equipo.png" alt=""><span id="btn-team">Mi equipo</span></a></td></tr>
             </table>
             <table class="rejilla">
-                <tr><td><a href="pokedex.html#calc" class="button azul" tabindex="5"><img src="iconos/menu-calc.png" alt=""><span id="btn-calc">Calculadora</span></a></td><td><a href="pokedex.html#mapas" class="button azul" tabindex="6"><img src="iconos/menu-mapas.png" alt=""><span id="btn-maps">Mapas</span></a></td></tr>
+                <tr><td><a href="pokedex.html#mapas" class="button azul" tabindex="5"><img src="iconos/menu-mapas.png" alt=""><span id="btn-maps">Mapas</span></a></td><td><a href="#gen6" id="btn-tipos" class="button azul" tabindex="6"><img src="iconos/menu-tipos.png" alt=""><span id="btn-tipos-txt">Tipos</span></a></td><td class="celda-idioma"><span id="lbl-lang">Idioma</span><select id="btn-lang" onchange="changeLang(this.value);"><option value="la">Latino</option><option value="es">España</option><option value="en">English</option></select></td></tr>
             </table>
-            <div class="fila-tipos">
-                <span class="menu-titulo" id="charts-title">Tipos</span>
-                <a href="#gen1" class="button" tabindex="7" id="btn-gen1">Gen 1</a>
-                <a href="#gen2" class="button" tabindex="8" id="btn-gen2">Gen 2-5</a>
-                <a href="#gen6" class="button" tabindex="9" id="btn-gen6">Gen 6+</a>
-            </div>
-            <div class="fila-idioma"><select id="btn-juego" onchange="elegirMiJuego(this.value); dibujarJuegos();"></select> <select id="btn-lang" onchange="changeLang(this.value);"><option value="la">Latino</option><option value="es">España</option><option value="en">English</option></select></div>
         </div>
     </div>
 
@@ -44,7 +41,10 @@
         </div>
         <div class="type-menu" id="gen1-types"></div>
         <div class="button-back">
-            <a href="#" class="button" id="back-btn1">Volver</a>
+            <a href="#" class="button corto" id="back-btn1">Volver</a>
+            <a href="#gen1" class="button corto gen activo" id="sw-gen1-gen1">gen1</a>
+            <a href="#gen2" class="button corto gen" id="sw-gen1-gen2">gen2</a>
+            <a href="#gen6" class="button corto gen" id="sw-gen1-gen6">gen6</a>
         </div>
     </div>
 
@@ -57,7 +57,10 @@
         </div>
         <div class="type-menu" id="gen2-types"></div>
         <div class="button-back">
-            <a href="#" class="button" id="back-btn2">Volver</a>
+            <a href="#" class="button corto" id="back-btn2">Volver</a>
+            <a href="#gen1" class="button corto gen" id="sw-gen2-gen1">gen1</a>
+            <a href="#gen2" class="button corto gen activo" id="sw-gen2-gen2">gen2</a>
+            <a href="#gen6" class="button corto gen" id="sw-gen2-gen6">gen6</a>
         </div>
     </div>
 
@@ -70,13 +73,16 @@
         </div>
         <div class="type-menu" id="gen6-types"></div>
         <div class="button-back">
-            <a href="#" class="button" id="back-btn3">Volver</a>
+            <a href="#" class="button corto" id="back-btn3">Volver</a>
+            <a href="#gen1" class="button corto gen" id="sw-gen6-gen1">gen1</a>
+            <a href="#gen2" class="button corto gen" id="sw-gen6-gen2">gen2</a>
+            <a href="#gen6" class="button corto gen activo" id="sw-gen6-gen6">gen6</a>
         </div>
     </div>
 
-    <script src="js/idiomas.js?v=59"></script>
-    <script src="js/comun.js?v=59"></script>
-    <script src="js/tablas.js?v=59"></script>
-    <script src="js/inicio.js?v=59"></script>
+    <script src="js/idiomas.js?v=62"></script>
+    <script src="js/comun.js?v=62"></script>
+    <script src="js/tablas.js?v=62"></script>
+    <script src="js/inicio.js?v=62"></script>
 </body>
 </html>

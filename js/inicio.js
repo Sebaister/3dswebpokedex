@@ -2,18 +2,22 @@
 
 function dibujarJuegos() {
     var elegido = miJuego();
-    var en = currentLang === "en";
-    var primera = elegido ? (en ? "All games" : "Todos los juegos") : (en ? "Which game do you play?" : "¿Qué juego estás jugando?");
-    var html = "<option value=''>" + primera + "</option>";
+    var html = "<option value=''>" + getText(elegido ? "all_games" : "pick_game") + "</option>";
     for (var i = 0; i < JUEGOS.length; i++) {
         html += "<option value='" + JUEGOS[i][0] + "'" + (elegido === JUEGOS[i] ? " selected" : "") + ">" +
                 nombreJuego(JUEGOS[i]) + "</option>";
     }
     document.getElementById("btn-juego").innerHTML = html;
+    document.getElementById("juego-pregunta").innerHTML = getText(elegido ? "your_game" : "ask_game");
+    document.getElementById("juego-caja").className = elegido ? "con-juego" : "";
     // La pantalla de arriba explica para qué sirve
     document.getElementById("mi-juego").innerHTML = elegido ?
-        (en ? "Playing: " : "Jugando: ") + "<b>" + nombreJuego(elegido) + "</b> · " + nombreRegion(elegido[4]) + " · Gen " + elegido[3] :
-        (en ? "&#9660; Pick your game below to see its data" : "&#9660; Elige abajo tu juego y verás sus datos");
+        "<div class='guia1'>" + getText("playing") + ": <b>" + nombreJuego(elegido) + "</b></div>" +
+        "<div class='guia2'>" + nombreRegion(elegido[4]) + " · Gen " + elegido[3] + " · " + getText("change_below") + "</div>" :
+        "<div class='guia1'>" + getText("start1") + "</div><div class='guia2'>" + getText("start2") + "</div>";
+    // Las tablas de tipos de su generación
+    var gen = elegido ? elegido[3] : 9;
+    document.getElementById("btn-tipos").href = gen === 1 ? "#gen1" : (gen < 6 ? "#gen2" : "#gen6");
 }
 
 // Pokémon del día: el mismo durante todo el día
@@ -65,15 +69,12 @@ function updatePageTexts() {
     document.title = getText('title');
     
     // Actualizar botones de navegación
-    document.getElementById('btn-gen1').textContent = getText('gen1');
-    document.getElementById('btn-gen2').textContent = getText('gen2');
-    document.getElementById('btn-gen6').textContent = getText('gen6');
     document.getElementById('btn-search').textContent = getText('search');
     document.getElementById('btn-list').textContent = getText('list');
     document.getElementById('btn-favs').textContent = getText('favs');
     document.getElementById('btn-team').textContent = getText('team');
-    document.getElementById('btn-calc').textContent = getText('calc');
-    document.getElementById('charts-title').textContent = getText('charts');
+    document.getElementById('btn-tipos-txt').textContent = getText('types');
+    document.getElementById('lbl-lang').textContent = getText('language');
     document.getElementById('btn-lang').value = currentLang;
     dibujarJuegos();
     document.getElementById('btn-maps').textContent = getText('maps');
@@ -83,11 +84,15 @@ function updatePageTexts() {
     document.getElementById('gen2-heading').textContent = getText('gen2_title');
     document.getElementById('gen6-heading').textContent = getText('gen6_title');
     
-    // Actualizar botones de volver
-    document.getElementById('back-btn1').textContent = getText('back');
-    document.getElementById('back-btn2').textContent = getText('back');
-    document.getElementById('back-btn3').textContent = getText('back');
-    
+    // Botones de cada tabla: Volver y cambio de generación
+    var nombres = ['1', '2', '3'], gens = ['gen1', 'gen2', 'gen6'];
+    for (var i = 0; i < 3; i++) {
+        document.getElementById('back-btn' + nombres[i]).textContent = getText('back');
+        for (var j = 0; j < 3; j++) {
+            document.getElementById('sw-' + gens[i] + '-' + gens[j]).textContent = getText(gens[j]);
+        }
+    }
+
     // Actualizar cambios de gen6
     document.getElementById('gen2-changes').innerHTML = getText('changes2');
     document.getElementById('gen6-changes').innerHTML = getText('changes');
