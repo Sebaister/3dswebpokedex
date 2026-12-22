@@ -143,7 +143,6 @@ button { font-size: 10px; padding: 1px; width: 60px; margin: 1px; }
 /* Menú principal */
 .menu .principal { display: block; margin: 4px 20px 8px; padding: 10px; font-size: 15px; font-weight: bold; }
 .menu .button.azul { background-color: #36c; min-width: 66px; }
-.menu-titulo { font-weight: bold; margin: 8px 0 2px; }
 #pista { color: #AAA; margin: 6px; }
 
 /* Formas */
@@ -176,7 +175,7 @@ h1 { color: #FFF; background-color: #c8102e; background-image: -webkit-linear-gr
 .pestanas button.activo { background-color: #262d40; border-bottom-color: #ff3b50; color: #FFF; }
 #panel, .type-detail { background-color: #1a1f2c; border: 1px solid #2c3448; border-radius: 0 0 10px 10px; }
 .datos td, .datos th { border-bottom-color: #2c3448; }
-.titulo-seccion, .menu-titulo { color: #ffcb05; letter-spacing: 0.5px; }
+.titulo-seccion { color: #ffcb05; letter-spacing: 0.5px; }
 .barra { border-radius: 4px; }
 .tarjeta, .forma { background-color: #1a1f2c; background-image: -webkit-linear-gradient(top, #262d40, #161a25); border-color: #2c3448; border-radius: 10px; -webkit-box-shadow: 0 2px 4px rgba(0,0,0,0.5); box-shadow: 0 2px 4px rgba(0,0,0,0.5); }
 
@@ -251,9 +250,6 @@ select { background-color: #1c2130; color: #FFF; border: 1px solid #3a4460; bord
 .rejilla .button, .rejilla select { display: block; width: 100%; margin: 0; }
 .rejilla .button { min-width: 0; }
 .rejilla select { border-radius: 14px; font-size: 12px; font-weight: bold; text-align: center; }
-.fila-tipos { white-space: nowrap; margin-top: 4px; }
-.fila-tipos .menu-titulo { margin: 0 2px 0 0; font-size: 11px; }
-#inicio .fila-tipos .button { min-width: 0; padding: 7px 0; margin: 0 2px; }
 
 /* ---------- Arriba se mira, abajo se toca ---------- */
 #arriba, #arriba-dex { height: 220px; overflow: hidden; -webkit-box-sizing: border-box; box-sizing: border-box; }
@@ -301,7 +297,7 @@ body.pagina-ficha:not(.pagina-dex) #arriba { height: auto; padding-bottom: 4px; 
 #resumen .chip.icono:before { margin: 0; }
 
 /* ---------- Todos los botones con la altura de "Buscar" (20px) ---------- */
-button, select, input[type="submit"], input[type="text"], .button, .button-small, .rejilla .button, .rejilla select, #inicio .fila-tipos .button, .barra-top .button-small { height: 20px !important; min-height: 0 !important; line-height: 18px !important; padding-top: 0 !important; padding-bottom: 0 !important; -webkit-box-sizing: border-box; box-sizing: border-box; vertical-align: middle; }
+button, select, input[type="submit"], input[type="text"], .button, .button-small, .rejilla .button, .rejilla select, .barra-top .button-small { height: 20px !important; min-height: 0 !important; line-height: 18px !important; padding-top: 0 !important; padding-bottom: 0 !important; -webkit-box-sizing: border-box; box-sizing: border-box; vertical-align: middle; }
 a.button, a.button-small { display: inline-block; }
 .rejilla a.button, .button-back a.button { display: block; }
 .button img { height: 14px; width: 14px; vertical-align: -2px; }
@@ -345,10 +341,6 @@ a.button, a.button-small { display: inline-block; }
 #inicio .menu .principal { display: block; height: 40px !important; line-height: 38px !important; margin: 0 2px 2px; font-size: 16px; }
 #inicio .rejilla .button { display: block; height: 46px !important; line-height: 16px !important; padding-top: 5px !important; font-size: 12px; border-radius: 12px; }
 #inicio .rejilla .button img { display: block; width: 18px; height: 18px; margin: 0 auto 2px; }
-#inicio .fila-tipos { margin-top: 4px; }
-#inicio .fila-tipos .button { display: inline-block; width: 82px; height: 30px !important; line-height: 28px !important; }
-#inicio .fila-idioma { margin-top: 5px; text-align: center; }
-#inicio .fila-idioma select { width: 110px; }
 
 /* La parte de arriba de la Pokédex también se queda arriba */
 body.pagina-dex #arriba-dex { position: absolute; top: 0; left: 0; right: 0; z-index: 900; background-color: #10131a; }
@@ -369,11 +361,6 @@ body.pagina-dex .barra-top { margin-top: 220px; }
 #recientes .tarjeta img { display: block; width: 38px; height: 38px; margin: 0 auto; }
 #recientes .titulo-seccion { padding-top: 0; }
 
-/* Juego e idioma, en la misma fila */
-.fila-idioma { white-space: nowrap; }
-.fila-idioma #btn-juego { width: 206px !important; }
-.fila-idioma #btn-lang { width: 90px !important; }
-
 /* Respuesta inmediata al tocar */
 a.button:active, button:active, .tarjeta:active, .sugerencia-item:active, #dia a:active { opacity: 0.55; }
 
@@ -382,7 +369,6 @@ a.button:active, button:active, .tarjeta:active, .sugerencia-item:active, #dia a
 #dia img { width: 76px; height: 76px; }
 #mi-juego { margin: 6px 6px 0; font-size: 12px; line-height: 18px; color: #ffcb05; white-space: nowrap; overflow: hidden; }
 #mi-juego b { color: #FFF; }
-#inicio .fila-idioma #btn-juego { background-color: #ffcb05; color: #10131a; border-color: #ffcb05; font-weight: bold; }
 
 /* ---------- Fuera de la consola: una sola página, con botones y textos más grandes ---------- */
 html.movil body { font-size: 13px; }
@@ -403,10 +389,6 @@ html.movil .barra-top .acciones .button-small { padding-left: 5px !important; pa
 html.movil #inicio .menu .principal { height: 56px !important; line-height: 54px !important; font-size: 18px; margin-bottom: 8px; }
 html.movil #inicio .rejilla .button { height: 76px !important; line-height: 22px !important; padding-top: 14px !important; font-size: 13px; }
 html.movil #inicio .rejilla .button img { width: 24px; height: 24px; margin: 0 auto 4px; }
-html.movil #inicio .fila-tipos { margin-top: 8px; }
-html.movil #inicio .fila-tipos .button { height: 40px !important; line-height: 38px !important; }
-html.movil #inicio .fila-idioma { margin-top: 12px; }
-html.movil #inicio .fila-idioma #btn-juego, html.movil #inicio .fila-idioma #btn-lang { height: 40px !important; }
 
 html.movil .pestanas button, html.movil .pagina-dex .pestanas button { height: 40px !important; font-size: 11px; }
 html.movil .type-menu button { height: 36px !important; line-height: 34px !important; margin-bottom: 4px; }

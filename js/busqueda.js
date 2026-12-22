@@ -11,42 +11,27 @@ var MAX_IMAGE_CACHE = 10; // Límite de imágenes en caché (memoria limitada en
 // ---------- Carga de datos ----------
 
 function cargarDatos() {
-    pedirJSON("datos/pokedata.json?v=6", function(pokemons, error) {
-        if (!pokemons) {
+    // Todo a la vez; la ficha se abre cuando ha llegado todo y así nunca se ve a medias
+    pedirVarios(["datos/pokedata.json?v=6", "datos/types.json?v=6", "datos/terminos.json?v=1",
+                 "datos/historia.json?v=1", "datos/formas.json?v=5"], function(datos, errores) {
+        if (!datos[0]) {
             quitarIndicador();
-            mostrarMissingno("", error);
+            mostrarMissingno("", errores[0]);
             return;
         }
-        pokeData = pokemons;
+        pokeData = datos[0];
         inicializarIndices();
+        typesData = datos[1] || {};
+        if (!datos[1]) mostrarMissingno("", errores[1]);
+        terminos = datos[2] || {};
+        historia = datos[3] || {};
+        formas = datos[4] || {};
+        indexarFormas();
 
-        pedirJSON("datos/types.json?v=6", function(tipos, errorTipos) {
-            typesData = tipos || {};
-            if (!tipos) mostrarMissingno("", errorTipos);
-
-            // La ficha se abre cuando han llegado los tres: así nunca se ve a medias
-            var faltan = 3;
-            function listo() {
-                if (--faltan) return;
-                quitarIndicador();
-                var input = document.getElementById("pokeInput");
-                if (input) input.disabled = false;
-                abrirDesdeHash();
-            }
-            pedirJSON("datos/terminos.json?v=1", function(datos) {
-                terminos = datos || {};
-                listo();
-            });
-            pedirJSON("datos/historia.json?v=1", function(cambios) {
-                historia = cambios || {};
-                listo();
-            });
-            pedirJSON("datos/formas.json?v=5", function(datos) {
-                formas = datos || {};
-                indexarFormas();
-                listo();
-            });
-        });
+        quitarIndicador();
+        var input = document.getElementById("pokeInput");
+        if (input) input.disabled = false;
+        abrirDesdeHash();
     });
 }
 

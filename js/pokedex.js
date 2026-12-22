@@ -281,21 +281,15 @@ function errorCarga(error) {
     document.getElementById("vista").innerHTML = getText(error);
 }
 
-pedirJSON("datos/types.json?v=6", function(tipos, error) {
-    if (!tipos) return errorCarga(error);
-    tiposTodos = tipos;
-    tabla = tipos.gen6;
-    pedirJSON("datos/pokedata.json?v=6", function(datos, errorDatos) {
-        if (!datos) return errorCarga(errorDatos);
-        pedirJSON("datos/formas.json?v=5", function(variantes) {
-            pedirJSON("datos/regiones.json?v=1", function(listas) {
-                regiones = listas || {};
-                formas = variantes || {};
-                pokemons = datos;
-                dibujar();
-            });
-        });
-    });
+pedirVarios(["datos/types.json?v=6", "datos/pokedata.json?v=6", "datos/formas.json?v=5",
+             "datos/regiones.json?v=1"], function(datos, errores) {
+    if (!datos[0] || !datos[1]) return errorCarga(errores[0] || errores[1]);
+    tiposTodos = datos[0];
+    tabla = tiposTodos.gen6;
+    formas = datos[2] || {};
+    regiones = datos[3] || {};
+    pokemons = datos[1];
+    dibujar();
 });
 // Al volver con el botón atrás, refrescar favoritos y equipo
 window.addEventListener("pageshow", function(evento) {

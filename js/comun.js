@@ -72,6 +72,19 @@ function pedirJSON(url, alTerminar) {
     xhr.send();
 }
 
+// Pide varios JSON a la vez y avisa cuando han llegado todos, en el mismo orden
+function pedirVarios(urls, alTerminar) {
+    var datos = [], errores = [], faltan = urls.length;
+    function pedir(i) {
+        pedirJSON(urls[i], function(recibido, error) {
+            datos[i] = recibido;
+            errores[i] = error;
+            if (!--faltan) alTerminar(datos, errores);
+        });
+    }
+    for (var i = 0; i < urls.length; i++) pedir(i);
+}
+
 // "Dragón" -> "dragon", "Psiquico" -> "psiquico" (clave de types.json y clase CSS)
 function normalizarTipo(tipo) {
     return String(tipo).toLowerCase()
