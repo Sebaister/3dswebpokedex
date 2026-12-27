@@ -25,6 +25,15 @@ function leerEstado() {
     if (juego && REGIONES.indexOf(juego[4]) >= 0) region = juego[4];
     filtro.tipo = partes[2] || "";
     filtro.pagina = parseInt(partes[3], 10) || 0;
+    // La dirección la puede escribir cualquiera y esto acaba dentro de la página
+    if (!filtroValido(filtro.gen)) filtro.gen = "";
+    if (!/^[a-z]*$/.test(filtro.tipo)) filtro.tipo = "";   // tipo, o región en Mapas
+}
+
+// "", una generación, "r-" + región o una categoría de formas
+function filtroValido(gen) {
+    if (gen.indexOf("r-") === 0) return REGIONES.indexOf(gen.substring(2)) >= 0;
+    return /^[1-9]?$/.test(gen) || CATEGORIAS.indexOf(gen) >= 0;
 }
 
 function abrirVista(nombre) {
