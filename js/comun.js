@@ -177,7 +177,7 @@ var REGIONES = ["kanto", "johto", "hoenn", "sinnoh", "unova", "kalos", "alola", 
 
 function nombreRegion(region) {
     var nombre = region.charAt(0).toUpperCase() + region.slice(1).toLowerCase();
-    return nombre === "Unova" && currentLang !== "en" ? "Teselia" : nombre;
+    return nombre === "Unova" && currentLang === "es" ? "Teselia" : nombre;   // en latino e inglés es Unova
 }
 
 // Mapa de la región

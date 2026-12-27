@@ -13,7 +13,7 @@ var MAX_IMAGE_CACHE = 10; // Límite de imágenes en caché (memoria limitada en
 function cargarDatos() {
     // Todo a la vez; la ficha se abre cuando ha llegado todo y así nunca se ve a medias
     pedirVarios(["datos/pokedata.json?v=6", "datos/types.json?v=6", "datos/terminos.json?v=1",
-                 "datos/historia.json?v=1", "datos/formas.json?v=5"], function(datos, errores) {
+                 "datos/historia.json?v=1", "datos/formas.json?v=7"], function(datos, errores) {
         if (!datos[0]) {
             quitarIndicador();
             mostrarMissingno("", errores[0]);
@@ -288,7 +288,7 @@ function cargarExtra(pokemon) {
         }
     }
     if (!habilidades) {
-        pedirJSON("datos/habilidades.json?v=3", function(datos) {
+        pedirJSON("datos/habilidades.json?v=4", function(datos) {
             if (!datos) return fallo();
             habilidades = datos;
             refrescar();
@@ -296,7 +296,7 @@ function cargarExtra(pokemon) {
     }
     cargarDato(URL_OBJ, function() {}, refrescar);
     if (!infoCache[n]) {
-        pedirJSON("datos/fichas/p" + n + ".json?v=2", function(datos) {
+        pedirJSON("datos/fichas/p" + n + ".json?v=3", function(datos) {
             if (!datos) return fallo();
             infoCache[n] = datos;
             refrescar();
@@ -984,7 +984,7 @@ function cargarZonas(pokemon) {
         });
     }
     if (!zonasCache[n]) {
-        pedirJSON("datos/zonas/p" + n + ".json?v=5", function(datos) {
+        pedirJSON("datos/zonas/p" + n + ".json?v=6", function(datos) {
             if (!datos) return fallo();
             zonasCache[n] = datos;
             refrescar();

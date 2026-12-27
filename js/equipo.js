@@ -4,7 +4,7 @@ var equipoSel = 0;   // clave del Pokémon que se está ajustando
 var habilidadesEq = null;   // datos/habilidades.json
 
 function urlFichas(p) {
-    return "datos/fichas/p" + bloqueDe(p.id) + ".json?v=2";
+    return "datos/fichas/p" + bloqueDe(p.id) + ".json?v=3";
 }
 
 // ---------- Lo que se guarda de cada miembro: [naturaleza, habilidad, ataque1..4] ----------
@@ -128,7 +128,7 @@ function prepararEditor(p) {
     if (!p.clave) {
         if (!cargarDato(urlFichas(p), function() {}, dibujar)) listo = false;
     }
-    if (!cargarDato("datos/habilidades.json?v=3", function(d) { habilidadesEq = d; }, dibujar)) listo = false;
+    if (!cargarDato("datos/habilidades.json?v=4", function(d) { habilidadesEq = d; }, dibujar)) listo = false;
     return listo;
 }
 
