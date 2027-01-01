@@ -23,6 +23,7 @@ function pedirUnaVez(url, alTerminar) {
         // Si el archivo no existe, se recuerda para no pedirlo de nuevo
         if (datos) cacheJSON[url] = datos;
         else if (error === "error_load_data") cacheJSON[url] = {};
+        else avisarFallo(error);
         for (var i = 0; i < lista.length; i++) lista[i](datos || cacheJSON[url] || null, error);
     });
 }

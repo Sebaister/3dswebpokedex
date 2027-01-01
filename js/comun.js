@@ -44,18 +44,34 @@ function getText(clave) {
 function changeLang(idioma) {
     currentLang = idioma;
     guardarIdioma(idioma);
+    marcarIdioma();
     updatePageTexts();
     return false;
 }
 
+// Para lectores de pantalla y traductores: en qué idioma está la página
+function marcarIdioma() {
+    document.documentElement.lang = { la: "es-419", es: "es-ES", en: "en" }[currentLang];
+}
+marcarIdioma();
+
 // Pide un JSON. Si falla, llama con null y la clave del mensaje de error.
 // La versión (?v=) de cada archivo permite que la consola lo guarde en caché.
-function pedirJSON(url, alTerminar) {
+var ESPERA_MAXIMA = 30000;   // con Wi-Fi débil la consola puede quedarse esperando sin avisar
+
+function pedirJSON(url, alTerminar, segundoIntento) {
     var xhr = new XMLHttpRequest();
     var hecho = false;
+    var reloj;
     function fin(datos, error) {
         if (hecho) return;
         hecho = true;
+        clearTimeout(reloj);
+        // Un corte suele ser momentáneo: se prueba una vez más antes de rendirse
+        if (error === "error_connection" && !segundoIntento) {
+            setTimeout(function() { pedirJSON(url, alTerminar, true); }, 1000);
+            return;
+        }
         alTerminar(datos, error);
     }
     xhr.open("GET", url, true);
@@ -69,7 +85,35 @@ function pedirJSON(url, alTerminar) {
     xhr.onerror = function() {
         fin(null, "error_connection");
     };
+    reloj = setTimeout(function() {
+        fin(null, "error_connection");
+        xhr.abort();
+    }, ESPERA_MAXIMA);
     xhr.send();
+}
+
+// ---------- Aviso de fallo de red, con botón para volver a intentarlo ----------
+
+function avisarFallo(error) {
+    var caja = document.getElementById("aviso-red");
+    if (!caja) {
+        caja = document.createElement("div");
+        caja.id = "aviso-red";
+        document.body.appendChild(caja);
+    }
+    caja.innerHTML = "<span>" + getText(error || "error_connection") + "</span> <a href='#' class='button-small azul' onclick='return reintentar();'>" +
+                     getText("retry") + "</a>";
+    caja.style.display = "block";
+}
+
+// Cada página vuelve a pedir lo que le falte (puede redefinir reintentarPagina)
+var reintentarPagina = function() { updatePageTexts(); };
+
+function reintentar() {
+    var caja = document.getElementById("aviso-red");
+    if (caja) caja.style.display = "none";
+    reintentarPagina();
+    return false;
 }
 
 // Pide varios JSON a la vez y avisa cuando han llegado todos, en el mismo orden
@@ -115,14 +159,19 @@ function rutaSprite(id) {
     return "sprites/" + determinarGeneracion(id) + "/" + id + ".png";
 }
 
-// Favoritos y equipo: listas de números guardadas en la consola
+// Favoritos y equipo: listas guardadas en la consola.
+// Si no se puede escribir (memoria llena o bloqueada), valen mientras dure la página.
 var memoriaListas = {};
+var sinGuardar = {};
 
 function leerLista(clave) {
-    try {
-        var texto = localStorage.getItem(clave);
-        if (texto) return JSON.parse(texto);
-    } catch (e) {}
+    if (!sinGuardar[clave]) {
+        try {
+            var valor = JSON.parse(localStorage.getItem(clave));
+            // Un dato dañado no debe romper la página. pokeBuild es un objeto; el resto, listas.
+            if (valor && typeof valor === "object" && (clave === "pokeBuild" || valor instanceof Array)) return valor;
+        } catch (e) {}
+    }
     return memoriaListas[clave] || [];
 }
 
@@ -130,7 +179,10 @@ function guardarLista(clave, lista) {
     memoriaListas[clave] = lista;
     try {
         localStorage.setItem(clave, JSON.stringify(lista));
-    } catch (e) {}
+        delete sinGuardar[clave];
+    } catch (e) {
+        sinGuardar[clave] = true;
+    }
 }
 
 // Daño que recibe una combinación de tipos, según cada tipo atacante
@@ -289,6 +341,14 @@ if (ES_MOVIL) {
     if (Math.min(screen.width, screen.height) >= 600) {
         var vista320 = document.getElementsByName("viewport")[0];
         if (vista320) vista320.setAttribute("content", "width=device-width, initial-scale=1.0");
+    } else {
+        // En el teléfono se puede ampliar con los dedos
+        var vistaTel = document.getElementsByName("viewport")[0];
+        if (vistaTel) vistaTel.setAttribute("content", "width=320");
+    }
+    // Copia local para abrir la web sin conexión (la 3DS no lo admite)
+    if (navigator.serviceWorker && window.location.protocol === "https:") {
+        window.addEventListener("load", function() { navigator.serviceWorker.register("sw.js"); }, false);
     }
 }
 

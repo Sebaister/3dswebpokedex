@@ -50,7 +50,7 @@ inicio: {
         "strong_against": "Fuerte contra:",
         "immune_to": "Inmune a:",
         "error_load_data": "Error al cargar los datos",
-        "error_connection": "Error de conexión"
+        "error_connection": "Error de conexión", "retry": "Reintentar"
     },
     "en": {
         "title": "Pokédex 3DS",
@@ -84,7 +84,7 @@ inicio: {
         "strong_against": "Strong against:",
         "immune_to": "Immune to:",
         "error_load_data": "Error loading data",
-        "error_connection": "Connection error"
+        "error_connection": "Connection error", "retry": "Retry"
     }
 },
 busqueda: {
@@ -101,7 +101,8 @@ busqueda: {
         "tab_info": "Info", "tab_stats": "Stats", "tab_types": "Tipos", "tab_evo": "Evo",
         "pokemon_not_found": "Pokémon no encontrado", "enter_name_number": "Por favor ingrese un nombre o número",
         "no_data": "No hay datos cargados", "error_load_data": "Error al cargar los datos",
-        "error_connection": "Error de conexión", "loading": "Cargando...",
+        "error_connection": "Error de conexión", "loading": "Cargando...", "retry": "Reintentar",
+        "did_you_mean": "¿Quisiste decir", "neutral": "neutra",
         "hp": "PS", "attack": "Ataque", "defense": "Defensa", "special_attack": "At. Especial",
         "special_defense": "Def. Especial", "speed": "Velocidad", "total": "Total",
         "weak": "Débil:", "immune": "Inmune:", "no_weak": "Sin debilidades",
@@ -149,7 +150,8 @@ busqueda: {
         "tab_info": "Info", "tab_stats": "Stats", "tab_types": "Types", "tab_evo": "Evo",
         "pokemon_not_found": "Pokémon not found", "enter_name_number": "Please enter a name or number",
         "no_data": "No data loaded", "error_load_data": "Error loading data",
-        "error_connection": "Connection error", "loading": "Loading...",
+        "error_connection": "Connection error", "loading": "Loading...", "retry": "Retry",
+        "did_you_mean": "Did you mean", "neutral": "neutral",
         "hp": "HP", "attack": "Attack", "defense": "Defense", "special_attack": "Sp. Attack",
         "special_defense": "Sp. Defense", "speed": "Speed", "total": "Total",
         "weak": "Weak:", "immune": "Immune:", "no_weak": "No weaknesses",
@@ -178,7 +180,7 @@ busqueda: {
         "base_zones": "Areas of the species, not of this particular form.",
         "not_in_game": "No encounter data in",
         "game": "Game:",
-        "region": "Region:",
+        "region": "Region",
         "other_region": "Other",
         "lv": "Lv.",
         "hint": "Type a name or number below, or use the arrows to move between Pokémon.",
@@ -206,7 +208,8 @@ pokedex: {
         "covered": "¡Tu equipo cubre todos los tipos!",
         "alola": "Formas de Alola", "galar": "Formas de Galar", "hisui": "Formas de Hisui",
         "paldea": "Formas de Paldea", "gmax": "Formas Gigamax", "mega": "Mega y primigenias", "otra": "Otras variantes",
-        "error_load_data": "Error al cargar los datos", "error_connection": "Error de conexión"
+        "error_load_data": "Error al cargar los datos", "error_connection": "Error de conexión", "retry": "Reintentar",
+        "tap_place": "Toca un lugar ◉ para verlo ampliado en el mapa."
     },
     "en": {
         "team_game": "Game rules:", "team_no_game": "No game (current)", "rules_old": "This game has no natures or abilities; stats use DVs and the types of its era.",
@@ -228,7 +231,8 @@ pokedex: {
         "covered": "Your team covers every type!",
         "alola": "Alolan forms", "galar": "Galarian forms", "hisui": "Hisuian forms",
         "paldea": "Paldean forms", "gmax": "Gigantamax forms", "mega": "Mega & Primal", "otra": "Other forms",
-        "error_load_data": "Error loading data", "error_connection": "Connection error"
+        "error_load_data": "Error loading data", "error_connection": "Connection error", "retry": "Retry",
+        "tap_place": "Tap a ◉ place to see it enlarged on the map."
     }
 }
 };

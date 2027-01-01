@@ -1,0 +1,20 @@
+name: Comprobar
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  comprobar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Datos, textos y archivos
+        run: python3 pruebas/comprobar.py
+      - name: Sintaxis ES5 (la que entiende la 3DS)
+        run: |
+          for archivo in js/*.js; do
+            echo "$archivo"
+            npx --yes acorn@8 --ecma5 --silent "$archivo"
+          done

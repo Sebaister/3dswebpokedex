@@ -464,3 +464,12 @@ html.movil .editor select { height: 38px !important; line-height: 36px !importan
 .tarjeta.fuera { opacity: 0.6; }
 .sectores { margin: 4px 0; text-align: center; }
 .sectores .button-small { margin: 1px; }
+
+/* ---------- Foco visible al moverse con la cruceta o el teclado ---------- */
+html a:focus, html button:focus, html select:focus, html input:focus { outline: 2px solid #ffcb05; outline-offset: 1px; }
+html.movil a:focus:not(:focus-visible), html.movil button:focus:not(:focus-visible), html.movil select:focus:not(:focus-visible) { outline: none; }
+html.movil #search-container input[type="text"] { font-size: 16px; }
+
+/* Aviso de fallo de red, encima de la barra de búsqueda */
+#aviso-red { position: fixed; left: 0; right: 0; bottom: 26px; z-index: 1002; padding: 4px; text-align: center; background-color: #3a1620; border-top: 2px solid #ff3b50; }
+html.movil #aviso-red { bottom: 52px; }

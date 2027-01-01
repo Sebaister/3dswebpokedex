@@ -286,20 +286,28 @@ function dibujar() {
 
 leerEstado();
 dibujar();
-function errorCarga(error) {
-    document.getElementById("vista").innerHTML = getText(error);
+function cargar() {
+    document.getElementById("vista").innerHTML = getText("loading");
+    pedirVarios(["datos/types.json?v=6", "datos/pokedata.json?v=6", "datos/formas.json?v=7",
+                 "datos/regiones.json?v=1"], function(datos, errores) {
+        if (!datos[0] || !datos[1]) {
+            var error = errores[0] || errores[1];
+            document.getElementById("vista").innerHTML = getText(error);
+            return avisarFallo(error);
+        }
+        tiposTodos = datos[0];
+        tabla = tiposTodos.gen6;
+        formas = datos[2] || {};
+        regiones = datos[3] || {};
+        pokemons = datos[1];
+        dibujar();
+    });
 }
-
-pedirVarios(["datos/types.json?v=6", "datos/pokedata.json?v=6", "datos/formas.json?v=7",
-             "datos/regiones.json?v=1"], function(datos, errores) {
-    if (!datos[0] || !datos[1]) return errorCarga(errores[0] || errores[1]);
-    tiposTodos = datos[0];
-    tabla = tiposTodos.gen6;
-    formas = datos[2] || {};
-    regiones = datos[3] || {};
-    pokemons = datos[1];
+reintentarPagina = function() {
+    if (!pokemons) return cargar();
     dibujar();
-});
+};
+cargar();
 // Al volver con el botón atrás, refrescar favoritos y equipo
 window.addEventListener("pageshow", function(evento) {
     if (evento.persisted) dibujar();

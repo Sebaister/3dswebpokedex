@@ -1,0 +1,14 @@
+{
+  "name": "Pokédex 3DS",
+  "short_name": "Pokédex",
+  "lang": "es-419",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#10131a",
+  "theme_color": "#c8102e",
+  "icons": [
+    { "src": "iconos/app-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "iconos/app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

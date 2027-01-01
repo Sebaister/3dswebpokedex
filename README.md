@@ -21,6 +21,8 @@ El objetivo principal de este proyecto es poder consultar información de Pokém
 - Español latino, español de España e inglés.
 - Eliges el juego que estás jugando y la información se ajusta a su generación y región.
 - En teléfonos, tablets y computadoras usa una vista adaptada; la de dos pantallas es solo para la consola.
+- Búsqueda tolerante a erratas y navegación completa con la cruceta o el teclado.
+- Si la red falla, avisa y permite reintentar. En teléfonos y computadoras se puede instalar y usar sin conexión.
 - Ligera y sin publicidad.
 
 ### ⚙️ Tecnologías usadas
@@ -28,6 +30,17 @@ El objetivo principal de este proyecto es poder consultar información de Pokém
 - HTML, CSS y JavaScript puro (ES5, compatible con el navegador de la 3DS).
 - Datos adaptados desde la [PokéAPI](https://pokeapi.co/); mapas y nombres de lugares desde [WikiDex](https://www.wikidex.net/).
 - Código en `/js` y `/css`, datos JSON en `/datos`, imágenes en `/sprites`, `/iconos` y `/mapas`.
+
+### 🛠️ Desarrollo
+
+Sin dependencias ni compilación: se sirve la carpeta tal cual.
+
+```
+py -m http.server 8765      # probar en http://localhost:8765
+py pruebas/comprobar.py     # revisar antes de publicar
+```
+
+`comprobar.py` revisa que el código sea ES5, que los textos estén en todos los idiomas, que no falte ningún sprite, mapa o dato y que las tablas de tipos sean coherentes. GitHub lo ejecuta en cada subida.
 
 ### 📲 En la consola
 
@@ -55,6 +68,10 @@ No tengo experiencia formal ni conocimientos profundos en desarrollo web. Esta P
 y con mucho apoyo de herramientas de inteligencia artificial como ChatGPT y Claude, que me guiaron paso a paso en el proceso.
 
 
+### ⚖️ Aviso
+
+Proyecto de aficionado, sin fines comerciales. Pokémon y sus nombres e imágenes pertenecen a Nintendo, Game Freak y Creatures. No está afiliado ni respaldado por ellos.
+
 ### 🙏 Agradecimientos
 
 Gracias especiales a [@aylinzaratef](https://github.com/aylinzaratef) por su ayuda durante el desarrollo de este proyecto.
@@ -80,6 +97,8 @@ The main goal of this project is to easily check Pokémon data while playing on 
 - Latin American Spanish, European Spanish and English.
 - Pick the game you are playing and the data follows its generation and region.
 - Phones, tablets and computers get an adapted view; the two-screen layout is for the console only.
+- Typo-tolerant search and full D-pad / keyboard navigation.
+- If the network fails it says so and lets you retry. On phones and computers it can be installed and used offline.
 - Lightweight, with no ads.
 
 ### ⚙️ Technologies Used
@@ -87,6 +106,17 @@ The main goal of this project is to easily check Pokémon data while playing on 
 - Pure HTML, CSS, and JavaScript (ES5, compatible with the 3DS browser).
 - Data adapted from [PokéAPI](https://pokeapi.co/); maps and place names from [WikiDex](https://www.wikidex.net/).
 - Code in `/js` and `/css`, JSON data in `/datos`, images in `/sprites`, `/iconos` and `/mapas`.
+
+### 🛠️ Development
+
+No dependencies and no build step: the folder is served as is.
+
+```
+py -m http.server 8765      # try it at http://localhost:8765
+py pruebas/comprobar.py     # check before publishing
+```
+
+`comprobar.py` verifies that the code is ES5, that every text exists in all languages, that no sprite, map or data file is missing and that the type charts are consistent. GitHub runs it on every push.
 
 ### 📲 On the console
 
@@ -113,6 +143,10 @@ This project is under ongoing development. Although it was made for personal use
 I have little to no formal knowledge of web development. This Pokédex was created with what little I know and with
 a lot of help from AI tools like ChatGPT and Claude, which guided me step-by-step through the process.
 
+
+### ⚖️ Disclaimer
+
+Non-commercial fan project. Pokémon, its names and images belong to Nintendo, Game Freak and Creatures. Not affiliated with or endorsed by them.
 
 ### 🙏 Acknowledgments
 

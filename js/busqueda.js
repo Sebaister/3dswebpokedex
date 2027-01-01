@@ -17,6 +17,7 @@ function cargarDatos() {
         if (!datos[0]) {
             quitarIndicador();
             mostrarMissingno("", errores[0]);
+            avisarFallo(errores[0]);
             return;
         }
         pokeData = datos[0];
@@ -34,6 +35,12 @@ function cargarDatos() {
         abrirDesdeHash();
     });
 }
+
+reintentarPagina = function() {
+    if (!pokeData.length) return cargarDatos();
+    if (ultimoPokemon) cargarExtra(ultimoPokemon);
+    updatePageTexts();
+};
 
 function quitarIndicador() {
     var indicador = document.getElementById("loadingIndicator");
@@ -101,14 +108,51 @@ function buscarPokemon(texto) {
     return coincidencias.length ? coincidencias[0] : null;
 }
 
+// Los que empiezan por lo escrito y, si sobran huecos, los que lo contienen
 function buscarPorInicio(clave, maximo) {
-    var lista = [];
-    for (var i = 0; i < pokeData.length && lista.length < maximo; i++) {
-        if (simplificar(pokeData[i].nombre).indexOf(clave) === 0) {
-            lista.push(pokeData[i]);
+    var inicio = [], medio = [];
+    for (var i = 0; i < pokeData.length && inicio.length < maximo; i++) {
+        var posicion = simplificar(pokeData[i].nombre).indexOf(clave);
+        if (posicion === 0) inicio.push(pokeData[i]);
+        else if (posicion > 0 && clave.length > 2 && medio.length < maximo) medio.push(pokeData[i]);
+    }
+    return inicio.concat(medio).slice(0, maximo);
+}
+
+// Letras que hay que cambiar, añadir, quitar o intercambiar para pasar de una palabra a otra
+function distancia(a, b) {
+    var antes = null, fila = [], i, j;
+    for (j = 0; j <= b.length; j++) fila[j] = j;
+    for (i = 1; i <= a.length; i++) {
+        var nueva = [i];
+        for (j = 1; j <= b.length; j++) {
+            var coste = a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1;
+            nueva[j] = Math.min(fila[j] + 1, nueva[j - 1] + 1, fila[j - 1] + coste);
+            if (antes && j > 1 && a.charAt(i - 1) === b.charAt(j - 2) && a.charAt(i - 2) === b.charAt(j - 1)) {
+                nueva[j] = Math.min(nueva[j], antes[j - 2] + 1);
+            }
+        }
+        antes = fila;
+        fila = nueva;
+    }
+    return fila[b.length];
+}
+
+// "Pikchu" -> Pikachu. Una errata en nombres cortos, dos en los largos
+function parecidoA(texto) {
+    var clave = simplificar(texto);
+    if (clave.length < 3) return null;
+    var mejor = null, menor = clave.length < 6 ? 2 : 3;
+    for (var i = 0; i < pokeData.length; i++) {
+        var nombre = simplificar(pokeData[i].nombre);
+        if (Math.abs(nombre.length - clave.length) >= menor) continue;
+        var d = distancia(clave, nombre);
+        if (d < menor) {
+            menor = d;
+            mejor = pokeData[i];
         }
     }
-    return lista;
+    return mejor;
 }
 
 // ---------- Búsqueda ----------
@@ -158,7 +202,9 @@ function guardarEnHash(id) {
 
 // ---------- Mostrar resultado ----------
 
-var pestanaActual = leerLista("pokeTab")[0] || "info";
+var PESTANAS = ["info", "stats", "moves", "types", "zones", "evo", "forms"];
+var pestanaActual = leerLista("pokeTab")[0];
+if (PESTANAS.indexOf(pestanaActual) < 0) pestanaActual = "info";
 var infoCache = {};      // bloques de datos/p*.json ya descargados
 var habilidades = null;  // datos/habilidades.json
 
@@ -183,7 +229,10 @@ function mostrarMissingno(texto, error) {
     document.getElementById("pokeTypes").innerHTML = "";
     var seguro = texto.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     document.getElementById("pokeData").innerHTML = seguro ? "\"" + seguro + "\"" : "";
-    document.getElementById("resumen").innerHTML = getText(avisoError || "enter_name_number");
+    var parecido = avisoError ? null : parecidoA(texto);
+    document.getElementById("resumen").innerHTML = parecido ?
+        getText("did_you_mean") + " <a href='#" + parecido.id + "' class='evo-link' onclick='return verPokemon(" + parecido.id + ");'>" + parecido.nombre + "</a>" :
+        getText(avisoError || "enter_name_number");
     actualizarBotones();
     irArriba();
 }
@@ -282,26 +331,9 @@ function cargarExtra(pokemon) {
     function refrescar() {
         if (ultimoPokemon && claveDe(ultimoPokemon) === claveDe(pokemon) && datosExtra(pokemon)) actualizarInfoPokemon();
     }
-    function fallo() {
-        if (ultimoPokemon && claveDe(ultimoPokemon) === claveDe(pokemon) && pestanaActual === "info") {
-            document.getElementById("panel").innerHTML = getText("error_load_data");
-        }
-    }
-    if (!habilidades) {
-        pedirJSON("datos/habilidades.json?v=4", function(datos) {
-            if (!datos) return fallo();
-            habilidades = datos;
-            refrescar();
-        });
-    }
+    cargarDato("datos/habilidades.json?v=4", function(d) { habilidades = d; }, refrescar);
     cargarDato(URL_OBJ, function() {}, refrescar);
-    if (!infoCache[n]) {
-        pedirJSON("datos/fichas/p" + n + ".json?v=3", function(datos) {
-            if (!datos) return fallo();
-            infoCache[n] = datos;
-            refrescar();
-        });
-    }
+    cargarDato("datos/fichas/p" + n + ".json?v=3", function(d) { infoCache[n] = d; }, refrescar);
 }
 
 // ---------- Generaciones ----------
@@ -448,6 +480,7 @@ function actualizarCabecera(pokemon) {
     pokemon = segunGen(pokemon);
     document.getElementById("arriba").className = "tema " + normalizarTipo(pokemon.tipos[0]);
     document.getElementById("pokeName").innerHTML = pokemon.id + ". " + pokemon.nombre;
+    document.getElementById("pokeImg").alt = pokemon.nombre;
     document.getElementById("pokeGenus").innerHTML = extra ? extra.ge[indiceIdioma()] : "&nbsp;";
 
     var tipos = "";
@@ -966,30 +999,10 @@ function cargarZonas(pokemon) {
     function refrescar() {
         if (ultimoPokemon && pestanaActual === "zones" && zonasComun && zonasCache[bloqueDe(ultimoPokemon.id)]) actualizarPanel();
     }
-    function fallo() {
-        if (pestanaActual === "zones") document.getElementById("panel").innerHTML = getText("error_load_data");
-    }
-    if (!zonasComun) {
-        pedirJSON("datos/zonas/comun.json?v=3", function(datos) {
-            if (!datos) return fallo();
-            zonasComun = datos;
-            refrescar();
-        });
-    }
+    cargarDato("datos/zonas/comun.json?v=3", function(d) { zonasComun = d; }, refrescar);
     cargarDato(URL_SECTORES, function() {}, refrescar);
-    if (!zonasMapa) {
-        pedirJSON("datos/zonas/mapa.json?v=3", function(datos) {
-            zonasMapa = datos || {};
-            refrescar();
-        });
-    }
-    if (!zonasCache[n]) {
-        pedirJSON("datos/zonas/p" + n + ".json?v=6", function(datos) {
-            if (!datos) return fallo();
-            zonasCache[n] = datos;
-            refrescar();
-        });
-    }
+    cargarDato("datos/zonas/mapa.json?v=3", function(d) { zonasMapa = d; }, refrescar);
+    cargarDato("datos/zonas/p" + n + ".json?v=6", function(d) { zonasCache[n] = d; }, refrescar);
 }
 
 function juegoGuardado() {
@@ -1005,7 +1018,9 @@ function panelZonas(pokemon) {
     var bloque = zonasCache[bloqueDe(pokemon.id)];
     if (!zonasComun || !bloque || !zonasMapa) {
         cargarZonas(pokemon);
-        return getText("loading");
+        // Puede que ya estuvieran descargados
+        bloque = zonasCache[bloqueDe(pokemon.id)];
+        if (!zonasComun || !bloque || !zonasMapa) return getText("loading");
     }
     var l = indiceIdioma();
     var grupos = bloque.p[pokemon.id];
@@ -1269,25 +1284,13 @@ function manejarTeclas(event) {
         if (/\bselected\b/.test(items[i].className)) seleccionado = i;
     }
 
-    var navegables = [
-        document.getElementById("back-btn"),
-        document.getElementById("menu-btn"),
-        document.getElementById("btn-lang"),
-        document.getElementById("shiny-btn"),
-        document.getElementById("fav-btn"),
-        document.getElementById("team-btn"),
-        document.getElementById("tab-info"),
-        document.getElementById("tab-stats"),
-        document.getElementById("tab-moves"),
-        document.getElementById("tab-types"),
-        document.getElementById("tab-zones"),
-        document.getElementById("tab-evo"),
-        document.getElementById("tab-forms"),
-        document.getElementById("prevPokemon"),
-        document.getElementById("pokeInput"),
-        document.getElementById("search-btn"),
-        document.getElementById("nextPokemon")
-    ];
+    // En el orden de la página y sin lo que está oculto (no puede recibir el foco)
+    var todos = document.querySelectorAll("#resumen a, .barra-top a, .barra-top select, #recientes a, .pestanas button, " +
+        "#selector-gen select, #panel a, #panel select, #search-container button, #search-container input");
+    var navegables = [];
+    for (i = 0; i < todos.length; i++) {
+        if (todos[i].offsetWidth > 0 && !todos[i].disabled) navegables.push(todos[i]);
+    }
     var activo = document.activeElement;
     var indice = navegables.indexOf(activo);
 
@@ -1393,6 +1396,7 @@ function updatePageTexts() {
     document.getElementById('back-btn').textContent = getText('back');
     document.getElementById('menu-btn').textContent = getText('menu');
     document.getElementById('search-btn').value = getText('search');
+    document.getElementById('pokeInput').setAttribute('aria-label', getText('search'));
     document.getElementById('btn-lang').value = currentLang;
     document.getElementById('tab-info').textContent = getText('tab_info');
     document.getElementById('tab-stats').textContent = getText('tab_stats');

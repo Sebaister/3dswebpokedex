@@ -105,7 +105,10 @@ function renderizarTipos() {
 
 function loadData() {
     pedirJSON("datos/types.json?v=6", function(tipos, error) {
-        if (!tipos) return mostrarError(getText(error));
+        if (!tipos) {
+            avisarFallo(error);
+            return mostrarError(getText(error));
+        }
         window.typeData = tipos;
         renderizarTipos();
     });
@@ -122,4 +125,8 @@ function mostrarError(mensaje) {
     }
 }
 
+reintentarPagina = function() {
+    if (!window.typeData) loadData();
+    cargarDia();
+};
 loadData();
