@@ -249,6 +249,26 @@ function irArriba() {
     window.scrollTo(0, PANTALLA_SUPERIOR);
 }
 
+// La consola abre cada página con su principio en la pantalla de abajo: al cargar se
+// coloca sola. Se repite un momento porque puede volver a 0 al terminar de pintar,
+// y se deja de insistir en cuanto se toca algo.
+var yaTocado = false;
+function marcarTocado() { yaTocado = true; }
+document.addEventListener("mousedown", marcarTocado, false);
+document.addEventListener("touchstart", marcarTocado, false);
+document.addEventListener("keydown", marcarTocado, false);
+
+function colocarAlAbrir() {
+    function subir() {
+        var y = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
+        if (PANTALLA_SUPERIOR && !yaTocado && y < PANTALLA_SUPERIOR) irArriba();
+    }
+    var esperas = [0, 100, 300, 700, 1500];
+    for (var i = 0; i < esperas.length; i++) setTimeout(subir, esperas[i]);
+}
+window.addEventListener("load", colocarAlAbrir, false);
+window.addEventListener("pageshow", colocarAlAbrir, false);   // al volver con "atrás"
+
 // La parte de arriba acompaña el desplazamiento (position:fixed no sirve en la 3DS)
 function seguirPantalla(id) {
     var anterior = null;
